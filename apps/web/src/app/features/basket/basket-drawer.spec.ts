@@ -137,6 +137,10 @@ describe("BasketDrawer", () => {
     expect(q("basket-drawer-checkout")?.getAttribute("href")).toBe(
       "/en/basket#checkout",
     );
+    // Checkout already opens the basket page; no duplicate "View basket".
+    const footerLinks =
+      fixture.nativeElement.querySelectorAll(".drawer-foot a");
+    expect(footerLinks).toHaveLength(1);
   });
 
   it("closes with ×, Escape, the backdrop, Continue shopping or navigation", async () => {
