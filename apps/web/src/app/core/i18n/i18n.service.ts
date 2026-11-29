@@ -121,7 +121,6 @@ type Copy = {
   chatPrompt: string;
   basketAdded: string;
   basketCheckout: string;
-  basketView: string;
   basketFreeDelivery: string;
   chatWhatsapp: string;
   chatViber: string;
@@ -341,7 +340,6 @@ const copy: Record<Locale, Copy> = {
     chatPrompt: "Есть вопросы? Напишите нам",
     basketAdded: "Добавлено в корзину",
     basketCheckout: "Оформить заказ",
-    basketView: "Перейти в корзину",
     basketFreeDelivery: "Бесплатная доставка по всей Армении",
     chatWhatsapp: "Написать в WhatsApp",
     chatViber: "Написать в Viber",
@@ -581,7 +579,6 @@ const copy: Record<Locale, Copy> = {
     chatPrompt: "Հարցե՞ր ունեք։ Գրեք մեզ",
     basketAdded: "Ավելացվեց զամբյուղ",
     basketCheckout: "Ձևակերպել պատվերը",
-    basketView: "Դիտել զամբյուղը",
     basketFreeDelivery: "Անվճար առաքում ողջ Հայաստանում",
     chatWhatsapp: "Գրել WhatsApp-ով",
     chatViber: "Գրել Viber-ով",
@@ -824,7 +821,6 @@ const copy: Record<Locale, Copy> = {
     chatPrompt: "Questions? Message us",
     basketAdded: "Added to basket",
     basketCheckout: "Checkout",
-    basketView: "View basket",
     basketFreeDelivery: "Free delivery throughout Armenia",
     chatWhatsapp: "Message us on WhatsApp",
     chatViber: "Message us on Viber",
