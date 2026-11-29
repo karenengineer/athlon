@@ -5,7 +5,7 @@ describe("chatLinks", () => {
     expect(chatLinks().map((link) => [link.channel, link.href])).toEqual([
       ["whatsapp", "https://wa.me/37441448855"],
       ["viber", "viber://chat?number=%2B37441448855"],
-      ["telegram", "https://t.me/karenengineer"],
+      ["telegram", "https://t.me/athlonarmenia"],
     ]);
   });
 
