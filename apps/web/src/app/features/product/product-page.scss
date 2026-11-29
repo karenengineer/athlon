@@ -438,3 +438,14 @@ h1 {
 .related-guide a {
   color: #a41622;
 }
+
+.chat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 16px 0 0;
+  color: #4d4d55;
+  font-size: 0.9rem;
+  font-weight: 700;
+}

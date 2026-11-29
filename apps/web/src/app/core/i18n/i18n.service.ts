@@ -118,6 +118,10 @@ type Copy = {
   pwaIosHint: string;
   pwaDismiss: string;
   ratingAria: string;
+  chatPrompt: string;
+  chatWhatsapp: string;
+  chatViber: string;
+  chatTelegram: string;
   pwaHowTo: string;
   pwaGuideTitle: string;
   pwaStepShareChrome: string;
@@ -330,6 +334,10 @@ const copy: Record<Locale, Copy> = {
     pwaIosHint: "Нажмите «Поделиться», затем «На экран „Домой“».",
     pwaDismiss: "Закрыть",
     ratingAria: "Оценка {average} из 5, отзывов: {count}",
+    chatPrompt: "Есть вопросы? Напишите нам",
+    chatWhatsapp: "Написать в WhatsApp",
+    chatViber: "Написать в Viber",
+    chatTelegram: "Написать в Telegram",
     pwaHowTo: "Как?",
     pwaGuideTitle: "Добавьте ATHLON на экран «Домой»",
     pwaStepShareChrome: "Нажмите «Поделиться» в адресной строке вверху.",
@@ -562,6 +570,10 @@ const copy: Record<Locale, Copy> = {
     pwaIosHint: "Սեղմեք «Կիսվել», ապա՝ «Ավելացնել գլխավոր էկրանին»։",
     pwaDismiss: "Փակել",
     ratingAria: "Գնահատական՝ {average} 5-ից, կարծիքներ՝ {count}",
+    chatPrompt: "Հարցե՞ր ունեք։ Գրեք մեզ",
+    chatWhatsapp: "Գրել WhatsApp-ով",
+    chatViber: "Գրել Viber-ով",
+    chatTelegram: "Գրել Telegram-ով",
     pwaHowTo: "Ինչպե՞ս",
     pwaGuideTitle: "Ավելացրեք ATHLON-ը գլխավոր էկրանին",
     pwaStepShareChrome:
@@ -797,6 +809,10 @@ const copy: Record<Locale, Copy> = {
     pwaIosHint: "Tap Share, then “Add to Home Screen”.",
     pwaDismiss: "Close",
     ratingAria: "Rated {average} out of 5, {count} reviews",
+    chatPrompt: "Questions? Message us",
+    chatWhatsapp: "Message us on WhatsApp",
+    chatViber: "Message us on Viber",
+    chatTelegram: "Message us on Telegram",
     pwaHowTo: "How?",
     pwaGuideTitle: "Add ATHLON to your Home Screen",
     pwaStepShareChrome: "Tap Share in the address bar at the top.",

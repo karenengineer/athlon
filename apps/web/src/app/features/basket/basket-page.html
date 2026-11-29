@@ -292,6 +292,10 @@
             >Instagram</a
           >{{ i18n.t("orderAltSuffix") }}
         </p>
+        <p class="payment-note chat-row" data-testid="order-chat">
+          <span>{{ i18n.t("chatPrompt") }}</span>
+          <app-chat-buttons size="small" />
+        </p>
         } @if (!online()) {
         <p
           class="payment-note payment-unavailable"
