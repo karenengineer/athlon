@@ -1,4 +1,4 @@
-import { DOCUMENT, isPlatformBrowser } from "@angular/common";
+import { DOCUMENT, isPlatformBrowser, ViewportScroller } from "@angular/common";
 import {
   afterNextRender,
   Component,
@@ -14,8 +14,6 @@ import {
   ActivatedRoute,
   NavigationEnd,
   Router,
-  RouterLink,
-  RouterLinkActive,
   RouterOutlet,
 } from "@angular/router";
 import { BasketService } from "../../core/basket/basket.service";
@@ -33,8 +31,6 @@ import { Header } from "../header/header";
   imports: [
     Header,
     Footer,
-    RouterLink,
-    RouterLinkActive,
     RouterOutlet,
     BasketBumpDirective,
     PwaBanners,
@@ -54,9 +50,8 @@ import { Header } from "../header/header";
     <a
       class="floating-basket"
       data-testid="floating-basket-link"
-      [routerLink]="['/', i18n.locale(), 'basket']"
-      routerLinkActive="is-hidden"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [attr.href]="'/' + i18n.locale() + '/basket'"
+      [class.is-hidden]="basketPage()"
       [attr.aria-label]="i18n.t('basket')"
       [appBasketBump]="basket.totalQuantity()"
       basketBumpBadge="span"
@@ -178,6 +173,10 @@ export class PublicShell {
     ),
     { initialValue: this.router.url },
   );
+  /** The floating basket is hidden on the basket page itself. */
+  readonly basketPage = computed(() =>
+    /^\/[a-z]{2}\/basket(\?|#|$)/.test(this.url()),
+  );
   /** Basket, bank return and review pages: no install suggestion there. */
   readonly checkoutFlow = computed(() =>
     /^\/[a-z]{2}\/(basket|payment|review)(\/|\?|$)/.test(this.url()),
@@ -189,6 +188,13 @@ export class PublicShell {
   constructor() {
     const destroyRef = inject(DestroyRef);
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
+    // Jumps to #anchors (e.g. Checkout → #checkout) land below the fixed header.
+    inject(ViewportScroller).setOffset(() => [
+      0,
+      Math.ceil(
+        this.siteHeader().nativeElement.getBoundingClientRect().height,
+      ) + 12,
+    ]);
     // CSS gives a close default; measuring keeps the spacer, sticky panels
     // and anchor scrolling exact when the header wraps or fonts load.
     afterNextRender(() => {
