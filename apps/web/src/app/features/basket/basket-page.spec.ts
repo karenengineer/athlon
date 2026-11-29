@@ -187,7 +187,7 @@ describe("BasketPage", () => {
     expect(controls.querySelector(".stepper-input")).not.toBeNull();
   });
 
-  it("changes quantity with the − and + stepper and keeps it at least 1", () => {
+  it("changes quantity with the − and + stepper; − at 1 removes the item", () => {
     const basket = TestBed.inject(BasketService);
     basket.add({
       id: "product-1",
@@ -215,7 +215,8 @@ describe("BasketPage", () => {
       el.querySelector<HTMLButtonElement>('[data-testid="basket-increment"]')!;
     const input = () => el.querySelector<HTMLInputElement>(".stepper-input")!;
 
-    expect(minus().disabled).toBe(true);
+    expect(minus().disabled).toBe(false);
+    expect(minus().getAttribute("aria-label")).toBe("Հեռացնել");
     plus().click();
     fixture.detectChanges();
     expect(basket.items()[0]!.quantity).toBe(2);
@@ -235,6 +236,13 @@ describe("BasketPage", () => {
     minus().click();
     fixture.detectChanges();
     expect(basket.items()[0]!.quantity).toBe(6);
+
+    input().value = "1";
+    input().dispatchEvent(new Event("change"));
+    fixture.detectChanges();
+    minus().click();
+    fixture.detectChanges();
+    expect(basket.items()).toHaveLength(0);
   });
 
   it("shows continue shopping as a centered white button", () => {

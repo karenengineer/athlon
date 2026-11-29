@@ -87,8 +87,11 @@
               <button
                 type="button"
                 data-testid="basket-drawer-decrement"
-                [attr.aria-label]="i18n.t('quantity') + ' −1'"
-                [disabled]="item.quantity <= 1"
+                [attr.aria-label]="
+                  item.quantity <= 1
+                    ? i18n.t('remove')
+                    : i18n.t('quantity') + ' −1'
+                "
                 (click)="decrease(item.id, item.quantity)"
               >
                 −

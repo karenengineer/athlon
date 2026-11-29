@@ -98,7 +98,10 @@ describe("BasketDrawer", () => {
     fixture.detectChanges();
     expect(q("basket-drawer-added")).toBeNull();
     expect(q<HTMLButtonElement>("basket-drawer-decrement")!.disabled).toBe(
-      true,
+      false,
+    );
+    expect(q("basket-drawer-decrement")!.getAttribute("aria-label")).toBe(
+      "Remove",
     );
 
     q("basket-drawer-increment")!.click();
@@ -110,10 +113,20 @@ describe("BasketDrawer", () => {
     fixture.detectChanges();
     expect(basket.items()[0]!.quantity).toBe(1);
 
-    q("basket-drawer-remove")!.click();
+    q("basket-drawer-decrement")!.click();
     fixture.detectChanges();
     expect(basket.items()).toHaveLength(0);
     expect(q("basket-drawer-empty")?.textContent).toContain("Basket is empty");
+  });
+
+  it("removes an item with the Remove link", () => {
+    basket.add(product("a"));
+    const { fixture, q } = render();
+    drawer.open();
+    fixture.detectChanges();
+    q("basket-drawer-remove")!.click();
+    fixture.detectChanges();
+    expect(basket.items()).toHaveLength(0);
   });
 
   it("links Checkout to the basket order form", () => {
