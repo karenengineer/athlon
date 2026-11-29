@@ -442,3 +442,12 @@ h1 {
     font-size: clamp(2rem, 10vw, 3rem);
   }
 }
+
+/* Touch devices of any width (e.g. iPhone in landscape): >= 16px prevents
+   iOS Safari from auto-zooming on focus. Desktop keeps the compact size. */
+@media (pointer: coarse) {
+  .filters select,
+  .filters input {
+    font-size: 16px;
+  }
+}
