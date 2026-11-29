@@ -179,7 +179,7 @@
       }
     </div>
 
-    <aside class="basket-summary">
+    <aside class="basket-summary" id="checkout">
       <p>{{ i18n.t("basketTotal") }}</p>
       <strong
         >@if (basket.total() !== null) { {{ basket.total() | currency: "AMD" :

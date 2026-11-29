@@ -32,7 +32,9 @@
         [attr.aria-label]="i18n.t('addToBasket') + ': ' + product.name"
         (click)="addProduct.emit(product)"
       >
-        {{ i18n.t("addToBasket") }}
+        @if (compact()) {
+        <span aria-hidden="true">+</span>
+        } @else { {{ i18n.t("addToBasket") }} }
       </button>
     </li>
     }

@@ -119,6 +119,10 @@ type Copy = {
   pwaDismiss: string;
   ratingAria: string;
   chatPrompt: string;
+  basketAdded: string;
+  basketCheckout: string;
+  basketView: string;
+  basketFreeDelivery: string;
   chatWhatsapp: string;
   chatViber: string;
   chatTelegram: string;
@@ -335,6 +339,10 @@ const copy: Record<Locale, Copy> = {
     pwaDismiss: "Закрыть",
     ratingAria: "Оценка {average} из 5, отзывов: {count}",
     chatPrompt: "Есть вопросы? Напишите нам",
+    basketAdded: "Добавлено в корзину",
+    basketCheckout: "Оформить заказ",
+    basketView: "Перейти в корзину",
+    basketFreeDelivery: "Бесплатная доставка по всей Армении",
     chatWhatsapp: "Написать в WhatsApp",
     chatViber: "Написать в Viber",
     chatTelegram: "Написать в Telegram",
@@ -571,6 +579,10 @@ const copy: Record<Locale, Copy> = {
     pwaDismiss: "Փակել",
     ratingAria: "Գնահատական՝ {average} 5-ից, կարծիքներ՝ {count}",
     chatPrompt: "Հարցե՞ր ունեք։ Գրեք մեզ",
+    basketAdded: "Ավելացվեց զամբյուղ",
+    basketCheckout: "Ձևակերպել պատվերը",
+    basketView: "Դիտել զամբյուղը",
+    basketFreeDelivery: "Անվճար առաքում ողջ Հայաստանում",
     chatWhatsapp: "Գրել WhatsApp-ով",
     chatViber: "Գրել Viber-ով",
     chatTelegram: "Գրել Telegram-ով",
@@ -810,6 +822,10 @@ const copy: Record<Locale, Copy> = {
     pwaDismiss: "Close",
     ratingAria: "Rated {average} out of 5, {count} reviews",
     chatPrompt: "Questions? Message us",
+    basketAdded: "Added to basket",
+    basketCheckout: "Checkout",
+    basketView: "View basket",
+    basketFreeDelivery: "Free delivery throughout Armenia",
     chatWhatsapp: "Message us on WhatsApp",
     chatViber: "Message us on Viber",
     chatTelegram: "Message us on Telegram",

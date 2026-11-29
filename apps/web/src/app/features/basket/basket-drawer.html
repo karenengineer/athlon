@@ -1,0 +1,168 @@
+@if (drawer.isOpen()) {
+<button
+  type="button"
+  class="drawer-backdrop"
+  data-testid="basket-drawer-backdrop"
+  tabindex="-1"
+  [attr.aria-label]="i18n.t('pwaDismiss')"
+  animate.enter="fade-in"
+  animate.leave="fade-out"
+  (click)="drawer.close()"
+></button>
+<aside
+  #panel
+  class="drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="basket-drawer-title"
+  data-testid="basket-drawer"
+  animate.enter="slide-in"
+  animate.leave="slide-out"
+>
+  <div
+    class="drawer-grab"
+    (pointerdown)="startDrag($event)"
+    (pointerup)="endDrag($event)"
+    (pointercancel)="endDrag($event)"
+  >
+    <span class="handle" aria-hidden="true"></span>
+    <header class="drawer-head">
+      <h2 id="basket-drawer-title">
+        {{ i18n.t("basket") }}
+        <span data-testid="basket-drawer-count"
+          >({{ basket.totalQuantity() }})</span
+        >
+      </h2>
+      <button
+        type="button"
+        class="drawer-close"
+        data-autofocus
+        data-testid="basket-drawer-close"
+        [attr.aria-label]="i18n.t('pwaDismiss')"
+        (click)="drawer.close()"
+      >
+        ×
+      </button>
+    </header>
+  </div>
+
+  @if (basket.items().length) {
+  <div class="drawer-body">
+    @if (justAdded()) {
+    <p class="drawer-added" role="status" data-testid="basket-drawer-added">
+      <span aria-hidden="true">✓</span> {{ i18n.t("basketAdded") }}
+    </p>
+    }
+    <ul class="drawer-items">
+      @for (item of basket.items(); track item.id) {
+      <li
+        data-testid="basket-drawer-item"
+        [class.is-new]="item.id === drawer.justAdded()"
+      >
+        <a
+          class="item-image"
+          [routerLink]="['/', i18n.locale(), 'product', item.slug]"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+          <img [src]="item.imageUrl" alt="" width="64" height="64" />
+        </a>
+        <div class="item-copy">
+          <a
+            class="item-name"
+            [routerLink]="['/', i18n.locale(), 'product', item.slug]"
+            >{{ item.name }}</a
+          >
+          <div class="item-row">
+            <strong>
+              @if (item.price !== null) { {{ +item.price | currency:
+              item.currency : "symbol-narrow" : "1.0-0" }} } @else { {{
+              i18n.t("contactPrice") }} }
+            </strong>
+            <span
+              class="stepper"
+              role="group"
+              [attr.aria-label]="i18n.t('quantity')"
+            >
+              <button
+                type="button"
+                data-testid="basket-drawer-decrement"
+                [attr.aria-label]="i18n.t('quantity') + ' −1'"
+                [disabled]="item.quantity <= 1"
+                (click)="decrease(item.id, item.quantity)"
+              >
+                −
+              </button>
+              <span data-testid="basket-drawer-quantity"
+                >{{ item.quantity }}</span
+              >
+              <button
+                type="button"
+                data-testid="basket-drawer-increment"
+                [attr.aria-label]="i18n.t('quantity') + ' +1'"
+                [disabled]="item.quantity >= maxQuantity"
+                (click)="increase(item.id, item.quantity)"
+              >
+                +
+              </button>
+            </span>
+          </div>
+          <button
+            type="button"
+            class="item-remove"
+            data-testid="basket-drawer-remove"
+            (click)="basket.remove(item.id)"
+          >
+            {{ i18n.t("remove") }}
+          </button>
+        </div>
+      </li>
+      }
+    </ul>
+    <app-basket-suggestions
+      [compact]="true"
+      [limit]="2"
+      (addProduct)="addSuggestion($event)"
+    />
+  </div>
+
+  <footer class="drawer-foot">
+    <p class="drawer-total">
+      <span>{{ i18n.t("basketTotal") }}</span>
+      <strong data-testid="basket-drawer-total"
+        >@if (basket.total() !== null) { {{ basket.total() | currency: "AMD" :
+        "symbol-narrow" : "1.0-0" }} } @else { {{ i18n.t("contactPrice") }}
+        }</strong
+      >
+    </p>
+    <p class="drawer-note">✓ {{ i18n.t("basketFreeDelivery") }}</p>
+    <a
+      class="drawer-checkout"
+      data-testid="basket-drawer-checkout"
+      [routerLink]="['/', i18n.locale(), 'basket']"
+      fragment="checkout"
+      >{{ i18n.t("basketCheckout") }} <span aria-hidden="true">→</span></a
+    >
+    <div class="drawer-links">
+      <button
+        type="button"
+        data-testid="basket-drawer-continue"
+        (click)="drawer.close()"
+      >
+        {{ i18n.t("continueShopping") }}
+      </button>
+      <a [routerLink]="['/', i18n.locale(), 'basket']"
+        >{{ i18n.t("basketView") }}</a
+      >
+    </div>
+  </footer>
+  } @else {
+  <div class="drawer-empty" data-testid="basket-drawer-empty">
+    <p>{{ i18n.t("emptyBasket") }}</p>
+    <button type="button" class="drawer-checkout" (click)="drawer.close()">
+      {{ i18n.t("continueShopping") }}
+    </button>
+  </div>
+  }
+</aside>
+}

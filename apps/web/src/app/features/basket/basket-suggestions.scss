@@ -92,3 +92,54 @@ button:disabled {
     transition-duration: 320ms;
   }
 }
+
+/* Slide-out basket: compact rows with a "+" button. */
+:host(.compact) .basket-suggestions {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top-color: #ececef;
+}
+:host(.compact) h2 {
+  margin-bottom: 10px;
+  color: #66666c;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:host(.compact) ul {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+:host(.compact) li {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-color: #ececef;
+  border-radius: 12px;
+}
+:host(.compact) a {
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+}
+:host(.compact) img {
+  width: 44px;
+  height: 44px;
+}
+:host(.compact) small {
+  display: none;
+}
+:host(.compact) strong {
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+:host(.compact) button {
+  flex: 0 0 36px;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 1.2rem;
+}
