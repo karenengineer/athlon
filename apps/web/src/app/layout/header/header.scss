@@ -112,6 +112,8 @@ nav a:hover {
   box-shadow: none;
   color: #fff;
   background: transparent;
+  /* >= 16px prevents iOS Safari from auto-zooming on focus */
+  font-size: 1rem;
 }
 
 .search input:focus-visible,
@@ -320,7 +322,8 @@ nav a:hover {
     appearance: none;
     color: #fff;
     background: #171719;
-    font-size: 0.78rem;
+    /* >= 16px prevents iOS Safari from auto-zooming on focus */
+    font-size: 1rem;
     font-weight: 900;
     text-align: center;
   }

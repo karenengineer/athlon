@@ -251,6 +251,8 @@ h1 {
   color: #171719;
   background: #fff;
   font: inherit;
+  /* >= 16px prevents iOS Safari from auto-zooming on focus */
+  font-size: 1rem;
 }
 
 .payment-note a {
