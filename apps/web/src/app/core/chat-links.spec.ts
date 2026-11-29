@@ -1,6 +1,14 @@
 import { chatLinks } from "./chat-links";
 
 describe("chatLinks", () => {
+  it("links the store's WhatsApp, Viber and Telegram", () => {
+    expect(chatLinks().map((link) => [link.channel, link.href])).toEqual([
+      ["whatsapp", "https://wa.me/37441448855"],
+      ["viber", "viber://chat?number=%2B37441448855"],
+      ["telegram", "https://t.me/karenengineer"],
+    ]);
+  });
+
   it("links WhatsApp and Viber to the store phone by default", () => {
     expect(chatLinks()).toEqual(
       expect.arrayContaining([

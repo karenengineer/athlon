@@ -9,4 +9,4 @@ export const FACEBOOK_PROFILE_URL =
 export const WHATSAPP_NUMBER = "37441448855";
 export const VIBER_NUMBER = "37441448855";
 /** Telegram username without "@"; the button appears once this is set. */
-export const TELEGRAM_USERNAME = "";
+export const TELEGRAM_USERNAME = "karenengineer";
