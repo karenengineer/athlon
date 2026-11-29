@@ -74,7 +74,9 @@ export class BasketDrawer {
   }
 
   decrease(id: string, quantity: number): void {
+    // At 1, minus removes the item, like most shop baskets.
     if (quantity > 1) this.basket.update(id, quantity - 1);
+    else this.basket.remove(id);
   }
 
   increase(id: string, quantity: number): void {

@@ -137,9 +137,17 @@
                 type="button"
                 class="stepper-button"
                 data-testid="basket-decrement"
-                [attr.aria-label]="i18n.t('quantity') + ' −1'"
-                [disabled]="submitting() || item.quantity <= 1"
-                (click)="step(item.id, item.quantity - 1)"
+                [attr.aria-label]="
+                  item.quantity <= 1
+                    ? i18n.t('remove')
+                    : i18n.t('quantity') + ' −1'
+                "
+                [disabled]="submitting()"
+                (click)="
+                  item.quantity <= 1
+                    ? remove(item.id)
+                    : step(item.id, item.quantity - 1)
+                "
               >
                 −
               </button>
