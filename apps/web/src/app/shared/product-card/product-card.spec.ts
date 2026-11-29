@@ -4,6 +4,7 @@ import { Product } from "../../core/api/catalog.models";
 import { ProductCard } from "./product-card";
 import { BasketService } from "../../core/basket/basket.service";
 import { I18nService } from "../../core/i18n/i18n.service";
+import { BasketDrawerService } from "../../core/basket/basket-drawer.service";
 
 const product: Product = {
   id: "product-1",
@@ -294,5 +295,84 @@ describe("ProductCard recommendation badge", () => {
     expect(
       fixture.nativeElement.querySelector(".image-region--recommended"),
     ).toBeNull();
+  });
+});
+
+describe("ProductCard rating", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [ProductCard],
+      providers: [provideRouter([])],
+    });
+    TestBed.inject(I18nService).setLocale("en");
+  });
+
+  function render(value: Product) {
+    const fixture = TestBed.createComponent(ProductCard);
+    fixture.componentRef.setInput("product", value);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it("shows the average and review count with an accessible label", () => {
+    const rating = render({
+      ...product,
+      rating: { average: 4.7, count: 23 },
+    }).querySelector("[data-testid=product-card-rating]")!;
+    expect(rating.textContent?.replace(/\s+/g, "")).toBe("★4.7(23)");
+    expect(rating.getAttribute("aria-label")).toBe(
+      "Rated 4.7 out of 5, 23 reviews",
+    );
+  });
+
+  it("shows whole averages with one decimal", () => {
+    expect(
+      render({ ...product, rating: { average: 5, count: 1 } }).querySelector(
+        "[data-testid=product-card-rating] b",
+      )?.textContent,
+    ).toBe("5.0");
+  });
+
+  it("shows nothing when there are no approved reviews", () => {
+    expect(
+      render({ ...product, rating: null }).querySelector(
+        "[data-testid=product-card-rating]",
+      ),
+    ).toBeNull();
+    expect(
+      render(product).querySelector("[data-testid=product-card-rating]"),
+    ).toBeNull();
+  });
+});
+
+describe("ProductCard slide-out basket", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [ProductCard],
+      providers: [provideRouter([])],
+    });
+  });
+  afterEach(() => localStorage.clear());
+
+  it("opens the slide-out basket after Add to basket, not on + / −", () => {
+    const drawer = TestBed.inject(BasketDrawerService);
+    const fixture = TestBed.createComponent(ProductCard);
+    fixture.componentRef.setInput("product", product);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    (
+      el.querySelector("[data-testid='product-card-add-basket']") as HTMLElement
+    ).click();
+    expect(drawer.isOpen()).toBe(true);
+    expect(drawer.justAdded()).toBe(product.id);
+
+    drawer.close();
+    fixture.detectChanges();
+    (
+      el.querySelector("[data-testid='product-card-increment']") as HTMLElement
+    ).click();
+    expect(drawer.isOpen()).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { ChatButtons } from "../../shared/chat-buttons/chat-buttons";
 import { PwaService } from "../../core/pwa/pwa.service";
 import {
   INSTAGRAM_PROFILE_URL,
@@ -54,7 +55,7 @@ import { BasketSuggestions } from "./basket-suggestions";
 
 @Component({
   selector: "app-basket-page",
-  imports: [BasketSuggestions, CurrencyPipe, RouterLink],
+  imports: [BasketSuggestions, ChatButtons, CurrencyPipe, RouterLink],
   templateUrl: "./basket-page.html",
   styleUrl: "./basket-page.scss",
   host: { "(window:pageshow)": "restoreLiveCheckout()" },

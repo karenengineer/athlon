@@ -1,6 +1,7 @@
 import { Component, inject, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ChatButtons } from "../../shared/chat-buttons/chat-buttons";
 import { combineLatest } from "rxjs";
 import { I18nService, parseLocale } from "../../core/i18n/i18n.service";
 import {
@@ -15,7 +16,7 @@ import { businessDetails } from "../../core/business-details";
 
 @Component({
   selector: "app-information-page",
-  imports: [RouterLink],
+  imports: [RouterLink, ChatButtons],
   templateUrl: "./information-page.html",
   styleUrl: "./information-page.scss",
 })

@@ -49,6 +49,8 @@ export interface Product {
   brand: { slug: string; name: string } | null;
   images: ProductImage[];
   previewVideo?: ProductPreviewVideo | null;
+  /** Approved reviews only; null when there are none yet. */
+  rating?: { average: number; count: number } | null;
 }
 
 export interface Brand {

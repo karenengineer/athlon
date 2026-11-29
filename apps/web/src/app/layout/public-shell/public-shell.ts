@@ -1,4 +1,4 @@
-import { DOCUMENT, isPlatformBrowser } from "@angular/common";
+import { DOCUMENT, isPlatformBrowser, ViewportScroller } from "@angular/common";
 import {
   afterNextRender,
   Component,
@@ -14,14 +14,14 @@ import {
   ActivatedRoute,
   NavigationEnd,
   Router,
-  RouterLink,
-  RouterLinkActive,
   RouterOutlet,
 } from "@angular/router";
 import { BasketService } from "../../core/basket/basket.service";
 import { BasketBumpDirective } from "../../shared/basket-bump/basket-bump.directive";
 import { I18nService } from "../../core/i18n/i18n.service";
 import { PwaBanners } from "../../shared/pwa-banners/pwa-banners";
+import { BasketDrawer } from "../../features/basket/basket-drawer";
+import { BasketDrawerService } from "../../core/basket/basket-drawer.service";
 import { filter, map } from "rxjs";
 import { Footer } from "../footer/footer";
 import { Header } from "../header/header";
@@ -31,11 +31,10 @@ import { Header } from "../header/header";
   imports: [
     Header,
     Footer,
-    RouterLink,
-    RouterLinkActive,
     RouterOutlet,
     BasketBumpDirective,
     PwaBanners,
+    BasketDrawer,
   ],
   template: `
     <div class="dark-shell" data-testid="header-spacer">
@@ -45,15 +44,19 @@ import { Header } from "../header/header";
     <main><router-outlet /></main>
     <div class="footer-shell"><app-footer /></div>
     <app-pwa-banners [quiet]="checkoutFlow()" />
+    @if (!checkoutFlow()) {
+      <app-basket-drawer />
+    }
     <a
       class="floating-basket"
       data-testid="floating-basket-link"
-      [routerLink]="['/', i18n.locale(), 'basket']"
-      routerLinkActive="is-hidden"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [attr.href]="'/' + i18n.locale() + '/basket'"
+      [class.is-hidden]="basketPage()"
       [attr.aria-label]="i18n.t('basket')"
       [appBasketBump]="basket.totalQuantity()"
       basketBumpBadge="span"
+      aria-haspopup="dialog"
+      (click)="openBasket($event)"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path
@@ -144,6 +147,23 @@ export class PublicShell {
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
   readonly basket = inject(BasketService);
+  private readonly basketDrawer = inject(BasketDrawerService);
+
+  /** The floating basket opens the slide-out basket; modified clicks still navigate. */
+  openBasket(event: MouseEvent): void {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    this.basketDrawer.open();
+  }
+
   readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private readonly url = toSignal(
@@ -152,6 +172,10 @@ export class PublicShell {
       map((event) => event.urlAfterRedirects),
     ),
     { initialValue: this.router.url },
+  );
+  /** The floating basket is hidden on the basket page itself. */
+  readonly basketPage = computed(() =>
+    /^\/[a-z]{2}\/basket(\?|#|$)/.test(this.url()),
   );
   /** Basket, bank return and review pages: no install suggestion there. */
   readonly checkoutFlow = computed(() =>
@@ -164,6 +188,13 @@ export class PublicShell {
   constructor() {
     const destroyRef = inject(DestroyRef);
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
+    // Jumps to #anchors (e.g. Checkout → #checkout) land below the fixed header.
+    inject(ViewportScroller).setOffset(() => [
+      0,
+      Math.ceil(
+        this.siteHeader().nativeElement.getBoundingClientRect().height,
+      ) + 12,
+    ]);
     // CSS gives a close default; measuring keeps the spacer, sticky panels
     // and anchor scrolling exact when the header wraps or fonts load.
     afterNextRender(() => {

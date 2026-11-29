@@ -131,7 +131,12 @@
       >
         {{ i18n.t("checkAvailability") }} <span aria-hidden="true">→</span>
       </a>
-      } @if (item.characteristics && (item.characteristics | keyvalue).length) {
+      }
+      <p class="chat-row" data-testid="product-chat">
+        <span>{{ i18n.t("chatPrompt") }}</span>
+        <app-chat-buttons size="small" />
+      </p>
+      @if (item.characteristics && (item.characteristics | keyvalue).length) {
       <section class="characteristics">
         <h2>{{ i18n.t("characteristics") }}</h2>
         <dl>

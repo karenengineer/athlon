@@ -1,5 +1,6 @@
 import { Component, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { ChatButtons } from "../../shared/chat-buttons/chat-buttons";
 import { I18nService } from "../../core/i18n/i18n.service";
 import { businessDetails } from "../../core/business-details";
 import {
@@ -14,7 +15,7 @@ import {
 
 @Component({
   selector: "app-footer",
-  imports: [RouterLink],
+  imports: [RouterLink, ChatButtons],
   template: `
     <footer>
       <div>
@@ -67,6 +68,7 @@ import {
         >
           <img src="/social/facebook.svg" width="36" height="36" alt="" />
         </a>
+        <app-chat-buttons />
       </div>
       <small>© {{ year }} ATHLON</small>
     </footer>

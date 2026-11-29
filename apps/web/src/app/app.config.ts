@@ -26,7 +26,10 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch(), withInterceptors([adminHttpInterceptor])),
     provideRouter(
       routes,
-      withInMemoryScrolling({ scrollPositionRestoration: "top" }),
+      withInMemoryScrolling({
+        scrollPositionRestoration: "top",
+        anchorScrolling: "enabled",
+      }),
     ),
     provideClientHydration(withEventReplay()),
     // Installable app: production builds only; inert during SSR. Registered

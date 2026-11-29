@@ -179,7 +179,7 @@
       }
     </div>
 
-    <aside class="basket-summary">
+    <aside class="basket-summary" id="checkout">
       <p>{{ i18n.t("basketTotal") }}</p>
       <strong
         >@if (basket.total() !== null) { {{ basket.total() | currency: "AMD" :
@@ -291,6 +291,10 @@
             rel="noopener noreferrer"
             >Instagram</a
           >{{ i18n.t("orderAltSuffix") }}
+        </p>
+        <p class="payment-note chat-row" data-testid="order-chat">
+          <span>{{ i18n.t("chatPrompt") }}</span>
+          <app-chat-buttons size="small" />
         </p>
         } @if (!online()) {
         <p

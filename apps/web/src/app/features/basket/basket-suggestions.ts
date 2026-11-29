@@ -40,10 +40,15 @@ function isCatalogSlug(value: unknown): value is string {
   imports: [CurrencyPipe, RouterLink],
   templateUrl: "./basket-suggestions.html",
   styleUrl: "./basket-suggestions.scss",
+  host: { "[class.compact]": "compact()" },
 })
 export class BasketSuggestions {
   readonly i18n = inject(I18nService);
   readonly disabled = input(false);
+  /** How many suggestions to show (the slide-out basket shows 2). */
+  readonly limit = input(maxSuggestions);
+  /** Small cards with a "+" button, for the slide-out basket. */
+  readonly compact = input(false);
   readonly addProduct = output<Product>();
   private readonly basket = inject(BasketService);
   private readonly api = inject(CatalogApiService);
@@ -82,7 +87,7 @@ export class BasketSuggestions {
     if (!request.items.length || result?.request.locale !== request.locale) {
       return [];
     }
-    return result.products.map((product) => ({
+    return result.products.slice(0, this.limit()).map((product) => ({
       ...product,
       imageUrl:
         product.images.find((image) => image.primary)?.thumbnailUrl ??

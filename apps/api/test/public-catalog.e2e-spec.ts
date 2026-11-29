@@ -24,6 +24,7 @@ describe("Public catalog", () => {
       ]),
     },
     brand: { findMany: jest.fn().mockResolvedValue([]) },
+    productReview: { groupBy: jest.fn().mockResolvedValue([]) },
     product: {
       count: jest.fn().mockResolvedValue(1),
       findMany: jest.fn().mockResolvedValue([

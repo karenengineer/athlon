@@ -34,6 +34,8 @@ import { I18nService, Locale } from "../../core/i18n/i18n.service";
 import { imageAlt } from "../../core/seo/image-alt";
 import { localizeCharacteristicValue } from "./characteristic-values";
 import { guidesForCategory } from "../guides/guide-index";
+import { BasketDrawerService } from "../../core/basket/basket-drawer.service";
+import { ChatButtons } from "../../shared/chat-buttons/chat-buttons";
 import { StatusPanel } from "../../shared/status-panel/status-panel";
 import {
   createPageMetadata,
@@ -55,6 +57,7 @@ import {
     RouterLink,
     StatusPanel,
     ProductReviews,
+    ChatButtons,
   ],
   templateUrl: "./product-page.html",
   styleUrl: "./product-page.scss",
@@ -62,6 +65,7 @@ import {
 export class ProductPage {
   readonly isBasketEligible = isBasketEligible;
   readonly resistanceBandsCategory = resistanceBandsCategory;
+  private readonly basketDrawer = inject(BasketDrawerService);
   readonly instagramUrl = INSTAGRAM_PROFILE_URL;
   readonly orderPhoneDisplay = ORDER_PHONE_DISPLAY;
   readonly orderPhoneHref = ORDER_PHONE_HREF;
@@ -350,6 +354,7 @@ export class ProductPage {
     const product = this.product();
     if (product && isBasketEligible(product)) {
       this.basket.add(product);
+      this.basketDrawer.openAfterAdd(product.id);
     }
   }
 

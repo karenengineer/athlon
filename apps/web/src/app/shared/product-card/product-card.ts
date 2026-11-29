@@ -8,6 +8,7 @@ import {
   isBasketEligible,
 } from "../../core/basket/basket.service";
 import { I18nService } from "../../core/i18n/i18n.service";
+import { BasketDrawerService } from "../../core/basket/basket-drawer.service";
 import { imageAlt } from "../../core/seo/image-alt";
 
 @Component({
@@ -22,6 +23,7 @@ export class ProductCard {
   readonly eager = input(false);
   readonly i18n = inject(I18nService);
   readonly basket = inject(BasketService);
+  private readonly basketDrawer = inject(BasketDrawerService);
   readonly quantityInBasket = computed(
     () =>
       this.basket.items().find((item) => item.id === this.product().id)
@@ -63,9 +65,17 @@ export class ProductCard {
     return this.i18n.t(keys[this.product().availability]);
   }
 
+  ratingLabel(rating: { average: number; count: number }): string {
+    return this.i18n
+      .t("ratingAria")
+      .replace("{average}", rating.average.toFixed(1))
+      .replace("{count}", String(rating.count));
+  }
+
   addToBasket(): void {
     if (!this.canAddToBasket()) return;
     this.basket.add(this.product());
+    this.basketDrawer.openAfterAdd(this.product().id);
   }
 
   incrementBasket(): void {

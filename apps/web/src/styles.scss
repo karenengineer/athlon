@@ -246,3 +246,8 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Slide-out basket open: keep the page behind it still. */
+body.basket-drawer-open {
+  overflow: hidden;
+}

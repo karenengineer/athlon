@@ -63,6 +63,18 @@
         ><span class="product-variant">{{ nameParts().variant }}</span>}
       </a>
     </h3>
+    @if (product().rating; as rating) {
+    <p
+      class="rating"
+      data-testid="product-card-rating"
+      role="img"
+      [attr.aria-label]="ratingLabel(rating)"
+    >
+      <span class="rating-star" aria-hidden="true">★</span>
+      <b aria-hidden="true">{{ rating.average.toFixed(1) }}</b>
+      <span aria-hidden="true">({{ rating.count }})</span>
+    </p>
+    }
     <p>{{ product().shortDescription || product().category.name }}</p>
     <div class="card-bottom">
       @if (product().price !== null) {
