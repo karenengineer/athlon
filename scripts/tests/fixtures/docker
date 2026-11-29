@@ -19,6 +19,9 @@ case "$*" in
     [[ "${TEST_FAIL:-}" != backup ]] || exit 1
     printf 'SQL fixture\n'
     ;;
+  *'image ls --format'*'reference=athlon-*:rollback-*'*)
+    [[ ! -f "$TEST_FIXTURE/rollback-tags" ]] || cat "$TEST_FIXTURE/rollback-tags"
+    ;;
   *'interactive=false migrate'*) [[ "${TEST_FAIL:-}" != migrate ]] || exit 1 ;;
   *'build api web'*) [[ "${TEST_FAIL:-}" != build ]] || exit 1 ;;
 esac

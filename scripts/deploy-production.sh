@@ -43,7 +43,7 @@ EXCLUDES=(.git .superpowers/ .worktrees/ .vscode/ .idea/ .codex/ .claude/ .curso
   .ssh/ .aws/ .DS_Store .env '.env.*' '*.key' '*.p12' '*.pfx'
   node_modules/ dist/ build/ .next/ .angular/ coverage/ uploads/ backups/
   .deploy-staging/ releases/ .release.lock .env.lock REVISION .previous-images
-  '.previous-images.*' '.REVISION.*' '*.tsbuildinfo' '*.[pP][eE][mM]')
+  '.previous-images.*' '.REVISION.*' .rollback-history '.rollback-history.*' '*.tsbuildinfo' '*.[pP][eE][mM]')
 RSYNC_EXCLUDES=()
 for exclusion in "${EXCLUDES[@]}"; do RSYNC_EXCLUDES+=("--exclude=$exclusion"); done
 if [[ "$bootstrap_mode" == 1 ]]; then
@@ -83,7 +83,7 @@ excludes=(.git .superpowers/ .worktrees/ .vscode/ .idea/ .codex/ .claude/ .curso
   .ssh/ .aws/ .DS_Store .env '.env.*' '*.key' '*.p12' '*.pfx'
   node_modules/ dist/ build/ .next/ .angular/ coverage/ uploads/ backups/
   .deploy-staging/ releases/ .release.lock .env.lock REVISION .previous-images
-  '.previous-images.*' '.REVISION.*' '*.tsbuildinfo' '*.[pP][eE][mM]')
+  '.previous-images.*' '.REVISION.*' .rollback-history '.rollback-history.*' '*.tsbuildinfo' '*.[pP][eE][mM]')
 rsync_excludes=()
 for exclusion in "${excludes[@]}"; do rsync_excludes+=("--exclude=$exclusion"); done
 rsync -a --timeout=60 "${rsync_excludes[@]}" "$stage/" /opt/athlon/
@@ -168,6 +168,28 @@ for service in api web; do
   fi
 done
 mv -- "$manifest" .previous-images
+# Disk hygiene before building, so a full disk cannot block the release.
+# Never touched: running containers, volumes, the database, backups, .env.
+# 1. Keep rollback image tags for the last 3 releases (this one included).
+[[ ! -L .rollback-history ]] || exit 1
+printf '%s\n' "$rollback_id" >> .rollback-history
+history_file="$(mktemp /opt/athlon/.rollback-history.XXXXXXXXXXXX)"
+tail -n 3 .rollback-history > "$history_file"
+mv -- "$history_file" .rollback-history
+mapfile -t keep_ids < .rollback-history
+while IFS= read -r tag; do
+  [[ "$tag" =~ ^athlon-(api|web):rollback-([A-Za-z0-9]{12})$ ]] || continue
+  id="${BASH_REMATCH[2]}"
+  keep=0
+  for kept in "${keep_ids[@]}"; do [[ "$kept" == "$id" ]] && keep=1; done
+  [[ "$keep" == 1 ]] || docker image rm "$tag" >/dev/null 2>&1 || true
+done < <(docker image ls --format '{{.Repository}}:{{.Tag}}' --filter 'reference=athlon-*:rollback-*')
+# 2. Source copies left by earlier releases (older than a day, never this one).
+find /opt/athlon/.deploy-staging -mindepth 1 -maxdepth 1 -type d \
+  -name 'source.????????????' ! -path "$stage" -mmin +1440 -exec rm -rf -- {} + || true
+# 3. Untagged images and build cache unused for a day (rebuilt on demand).
+docker image prune -f >/dev/null || true
+docker builder prune -f --filter until=24h >/dev/null || true
 # Build-only Compose uses the exact staged checkout, not stale retained source.
 # Explicit image names stay unchanged; runtime operations keep /opt/athlon's
 # Compose project/env and persistent volumes, never a staging project.
@@ -185,5 +207,7 @@ bash scripts/smoke-production.sh
 revision_file="$(mktemp /opt/athlon/.REVISION.XXXXXXXXXXXX)"
 printf '%s\n' "$revision" > "$revision_file"
 mv -- "$revision_file" REVISION
-# Stages, retained images and backups are operator-managed; no broad deletion.
+# The released source now lives in /opt/athlon; drop its staging copy.
+rm -rf -- "$stage"
+# Backups stay operator-managed; no other deletion.
 REMOTE_SCRIPT
