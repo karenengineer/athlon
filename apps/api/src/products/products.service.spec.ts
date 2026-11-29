@@ -19,6 +19,7 @@ describe("public product search", () => {
       findMany: jest.fn(),
     },
     productTranslation: { findMany: jest.fn() },
+    productReview: { groupBy: jest.fn() },
   };
   const service = new ProductsService(prisma as unknown as PrismaService);
   const expectProteinCategory = expect.objectContaining({
@@ -37,6 +38,7 @@ describe("public product search", () => {
     prisma.product.findFirst.mockResolvedValue(null);
     prisma.product.findMany.mockResolvedValue([]);
     prisma.productTranslation.findMany.mockResolvedValue([]);
+    prisma.productReview.groupBy.mockResolvedValue([]);
   });
 
   it("applies a viable correction within the original filters, sort, and page", async () => {
@@ -266,5 +268,55 @@ describe("public product search", () => {
   it("bounds suggestion input before using the database", async () => {
     expect(await service.suggestions("a".repeat(121))).toEqual([]);
     expect(prisma.product.findMany).not.toHaveBeenCalled();
+  });
+
+  describe("ratings", () => {
+    it("summarises approved reviews only, in one grouped query", async () => {
+      prisma.product.count.mockResolvedValue(2);
+      prisma.product.findMany.mockResolvedValue([
+        product,
+        { ...product, id: "protein-2", slug: "no-reviews" },
+      ]);
+      prisma.productReview.groupBy.mockResolvedValue([
+        {
+          productId: "protein-1",
+          _avg: { rating: 4.666 },
+          _count: { _all: 3 },
+        },
+      ]);
+      const result = (await service.listPublic({
+        sort: "featured",
+        page: 1,
+        pageSize: 24,
+      } as never)) as {
+        items: Array<{ slug: string; rating: unknown }>;
+      };
+      expect(prisma.productReview.groupBy).toHaveBeenCalledTimes(1);
+      expect(prisma.productReview.groupBy).toHaveBeenCalledWith({
+        by: ["productId"],
+        where: {
+          productId: { in: ["protein-1", "protein-2"] },
+          status: "APPROVED",
+        },
+        _avg: { rating: true },
+        _count: { _all: true },
+      });
+      expect(result.items).toEqual([
+        expect.objectContaining({
+          slug: "whey-blend",
+          rating: { average: 4.7, count: 3 },
+        }),
+        expect.objectContaining({ slug: "no-reviews", rating: null }),
+      ]);
+    });
+
+    it("skips the query when there are no products", async () => {
+      await service.listPublic({
+        sort: "featured",
+        page: 1,
+        pageSize: 24,
+      } as never);
+      expect(prisma.productReview.groupBy).not.toHaveBeenCalled();
+    });
   });
 });

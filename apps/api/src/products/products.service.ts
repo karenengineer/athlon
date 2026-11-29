@@ -17,6 +17,11 @@ import {
 
 const suggestionLimit = 8;
 
+export interface ProductRating {
+  average: number;
+  count: number;
+}
+
 @Injectable()
 export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -72,8 +77,11 @@ export class ProductsService {
         if (total > 0) correctedQuery = candidate;
       }
     }
+    const ratings = await this.ratings(products);
     return {
-      items: products.map((product) => this.toPublicProduct(product, locale)),
+      items: products.map((product) =>
+        this.toPublicProduct(product, locale, false, ratings.get(product.id)),
+      ),
       meta: {
         page,
         pageSize,
@@ -99,7 +107,8 @@ export class ProductsService {
       include: this.publicInclude(),
     });
     if (!product) throw new NotFoundException("Product not found");
-    return this.toPublicProduct(product, locale, true);
+    const ratings = await this.ratings([product]);
+    return this.toPublicProduct(product, locale, true, ratings.get(product.id));
   }
 
   async suggestions(
@@ -190,7 +199,38 @@ export class ProductsService {
       take: 12,
       include: this.publicInclude(),
     });
-    return products.map((product) => this.toPublicProduct(product, locale));
+    const ratings = await this.ratings(products);
+    return products.map((product) =>
+      this.toPublicProduct(product, locale, false, ratings.get(product.id)),
+    );
+  }
+
+  /**
+   * Average and count of approved reviews for a page of products, in one
+   * grouped query. Pending or rejected reviews never count.
+   */
+  async ratings(
+    products: Array<{ id: string }>,
+  ): Promise<Map<string, ProductRating>> {
+    const ids = products.map((product) => product.id);
+    if (!ids.length) return new Map();
+    const groups = await this.prisma.productReview.groupBy({
+      by: ["productId"],
+      where: { productId: { in: ids }, status: "APPROVED" },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+    return new Map(
+      groups
+        .filter((group) => group._count._all > 0 && group._avg.rating !== null)
+        .map((group) => [
+          group.productId,
+          {
+            average: Math.round(group._avg.rating! * 10) / 10,
+            count: group._count._all,
+          },
+        ]),
+    );
   }
 
   private publicInclude(): Prisma.ProductInclude {
@@ -217,6 +257,7 @@ export class ProductsService {
     product: any,
     locale: Locale,
     detailed = false,
+    rating?: ProductRating,
   ): unknown {
     const translation = selectTranslation<any>(product.translations, locale);
     const categoryTranslation = selectTranslation<any>(
@@ -258,6 +299,7 @@ export class ProductsService {
           }
         : null,
       previewVideo: productVideoMetadata(product.video),
+      rating: rating ?? null,
       images: images.map((image) => ({
         id: image.id,
         thumbnailUrl: `/api/v1/media/${image.thumbnailKey}`,

@@ -296,3 +296,50 @@ describe("ProductCard recommendation badge", () => {
     ).toBeNull();
   });
 });
+
+describe("ProductCard rating", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [ProductCard],
+      providers: [provideRouter([])],
+    });
+    TestBed.inject(I18nService).setLocale("en");
+  });
+
+  function render(value: Product) {
+    const fixture = TestBed.createComponent(ProductCard);
+    fixture.componentRef.setInput("product", value);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it("shows the average and review count with an accessible label", () => {
+    const rating = render({
+      ...product,
+      rating: { average: 4.7, count: 23 },
+    }).querySelector("[data-testid=product-card-rating]")!;
+    expect(rating.textContent?.replace(/\s+/g, "")).toBe("★4.7(23)");
+    expect(rating.getAttribute("aria-label")).toBe(
+      "Rated 4.7 out of 5, 23 reviews",
+    );
+  });
+
+  it("shows whole averages with one decimal", () => {
+    expect(
+      render({ ...product, rating: { average: 5, count: 1 } }).querySelector(
+        "[data-testid=product-card-rating] b",
+      )?.textContent,
+    ).toBe("5.0");
+  });
+
+  it("shows nothing when there are no approved reviews", () => {
+    expect(
+      render({ ...product, rating: null }).querySelector(
+        "[data-testid=product-card-rating]",
+      ),
+    ).toBeNull();
+    expect(
+      render(product).querySelector("[data-testid=product-card-rating]"),
+    ).toBeNull();
+  });
+});

@@ -117,6 +117,7 @@ type Copy = {
   pwaInstallAction: string;
   pwaIosHint: string;
   pwaDismiss: string;
+  ratingAria: string;
   pwaHowTo: string;
   pwaGuideTitle: string;
   pwaStepShareChrome: string;
@@ -328,6 +329,7 @@ const copy: Record<Locale, Copy> = {
     pwaInstallAction: "Установить",
     pwaIosHint: "Нажмите «Поделиться», затем «На экран „Домой“».",
     pwaDismiss: "Закрыть",
+    ratingAria: "Оценка {average} из 5, отзывов: {count}",
     pwaHowTo: "Как?",
     pwaGuideTitle: "Добавьте ATHLON на экран «Домой»",
     pwaStepShareChrome: "Нажмите «Поделиться» в адресной строке вверху.",
@@ -559,6 +561,7 @@ const copy: Record<Locale, Copy> = {
     pwaInstallAction: "Տեղադրել",
     pwaIosHint: "Սեղմեք «Կիսվել», ապա՝ «Ավելացնել գլխավոր էկրանին»։",
     pwaDismiss: "Փակել",
+    ratingAria: "Գնահատական՝ {average} 5-ից, կարծիքներ՝ {count}",
     pwaHowTo: "Ինչպե՞ս",
     pwaGuideTitle: "Ավելացրեք ATHLON-ը գլխավոր էկրանին",
     pwaStepShareChrome:
@@ -793,6 +796,7 @@ const copy: Record<Locale, Copy> = {
     pwaInstallAction: "Install",
     pwaIosHint: "Tap Share, then “Add to Home Screen”.",
     pwaDismiss: "Close",
+    ratingAria: "Rated {average} out of 5, {count} reviews",
     pwaHowTo: "How?",
     pwaGuideTitle: "Add ATHLON to your Home Screen",
     pwaStepShareChrome: "Tap Share in the address bar at the top.",

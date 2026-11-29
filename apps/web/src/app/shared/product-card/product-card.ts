@@ -63,6 +63,13 @@ export class ProductCard {
     return this.i18n.t(keys[this.product().availability]);
   }
 
+  ratingLabel(rating: { average: number; count: number }): string {
+    return this.i18n
+      .t("ratingAria")
+      .replace("{average}", rating.average.toFixed(1))
+      .replace("{count}", String(rating.count));
+  }
+
   addToBasket(): void {
     if (!this.canAddToBasket()) return;
     this.basket.add(this.product());
