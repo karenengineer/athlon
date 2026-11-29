@@ -73,6 +73,39 @@ order 'tag sha256:old-web' 'build api web'
 grep 'build api web' "$fixture/events" | grep -q '\.deploy-staging/source\..*/infrastructure/docker-compose.production.yml' || fail 'build did not use isolated verified staged source'
 order pg_dump 'interactive=false migrate'
 order 'health/live' revision-write
+
+# Disk hygiene: keep rollback images for the last 3 releases, drop older ones,
+# stale stages and caches before building; never volumes, backups or env.
+reset_events
+printf 'oldCCCCCCCCC\nkeepAAAAAAAA\nkeepBBBBBBBB\n' > "$fixture/remote/.rollback-history"
+printf '%s\n' athlon-api:rollback-oldCCCCCCCCC athlon-web:rollback-oldCCCCCCCCC \
+  athlon-api:rollback-keepAAAAAAAA athlon-web:rollback-keepBBBBBBBB \
+  'athlon-api:rollback-$(touch pwned)' > "$fixture/rollback-tags"
+mkdir -p "$fixture/remote/.deploy-staging/source.staleSTALE12" "$fixture/remote/.deploy-staging/source.freshFRESH12"
+touch -d '3 days ago' "$fixture/remote/.deploy-staging/source.staleSTALE12"
+mkdir -p "$fixture/remote/backups" && touch "$fixture/remote/backups/athlon-old.sql.gz"
+bash "$ROOT/scripts/deploy-production.sh" > "$fixture/output" 2>&1 || { cat "$fixture/output"; fail 'deploy with cleanup'; }
+grep -q 'image rm athlon-api:rollback-oldCCCCCCCCC' "$fixture/events" || fail 'old api rollback image kept'
+grep -q 'image rm athlon-web:rollback-oldCCCCCCCCC' "$fixture/events" || fail 'old web rollback image kept'
+if grep -Eq 'image rm .*(keepAAAAAAAA|keepBBBBBBBB)' "$fixture/events"; then fail 'recent rollback image removed'; fi
+if grep -q 'pwned' "$fixture/events"; then fail 'unvalidated tag reached docker'; fi
+[[ ! -e "$fixture/pwned" && ! -e "$fixture/remote/pwned" ]] || fail 'tag text executed'
+[[ "$(wc -l < "$fixture/remote/.rollback-history")" -eq 3 ]] || fail 'rollback history not bounded to 3'
+[[ "$(head -n 1 "$fixture/remote/.rollback-history")" == keepAAAAAAAA ]] || fail 'oldest rollback not dropped from history'
+order 'image rm athlon-api:rollback-oldCCCCCCCCC' 'build api web'
+order 'image prune -f' 'build api web'
+order 'builder prune -f --filter until=24h' 'build api web'
+[[ ! -e "$fixture/remote/.deploy-staging/source.staleSTALE12" ]] || fail 'stale stage kept'
+[[ -d "$fixture/remote/.deploy-staging/source.freshFRESH12" ]] || fail 'recent stage of another run removed'
+[[ -f "$fixture/remote/backups/athlon-old.sql.gz" ]] || fail 'backup removed'
+if grep -Eq 'volume|system prune|down -v' "$fixture/events"; then fail 'cleanup touched volumes'; fi
+leftover=("$fixture/remote/.deploy-staging/"source.*)
+for path in "${leftover[@]}"; do
+  [[ "$path" == *source.freshFRESH12 ]] || fail "released stage not removed: $path"
+done
+cmp "$fixture/remote/.env" "$fixture/env-before" || fail 'server env changed by cleanup'
+printf 'PASS: deploy keeps 3 rollback releases and reclaims disk before building\n'
+rm -rf "$fixture/remote/.deploy-staging/source.freshFRESH12" "$fixture/rollback-tags" "$fixture/remote/.rollback-history"
 [[ "$(cat "$fixture/remote/.previous-images")" == *'athlon-api:rollback-'* ]] || fail 'saved rollback tags missing'
 printf 'PASS: staged locked promotion, real prior tags, backup/migrate, smoke/revision and env preservation\n'
 
