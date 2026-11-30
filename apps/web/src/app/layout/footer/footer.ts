@@ -1,6 +1,7 @@
 import { Component, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { ChatButtons } from "../../shared/chat-buttons/chat-buttons";
+import { NewsletterForm } from "../../features/newsletter/newsletter-form";
 import { I18nService } from "../../core/i18n/i18n.service";
 import { businessDetails } from "../../core/business-details";
 import {
@@ -15,9 +16,12 @@ import {
 
 @Component({
   selector: "app-footer",
-  imports: [RouterLink, ChatButtons],
+  imports: [RouterLink, ChatButtons, NewsletterForm],
   template: `
     <footer>
+      <div class="footer-newsletter">
+        <app-newsletter-form />
+      </div>
       <div>
         <strong>ATHLON</strong>
         <p>{{ i18n.t("footerText") }}</p>
@@ -84,6 +88,11 @@ import {
       gap: 24px 32px;
       padding: 32px 24px;
       color: #c5c5c8;
+    }
+    .footer-newsletter {
+      flex: 1 1 100%;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #2a2a2e;
     }
     strong {
       color: #fff;

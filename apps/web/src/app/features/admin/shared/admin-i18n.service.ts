@@ -172,6 +172,8 @@ const copy = {
     brands: "Ապրանքանիշեր",
     reviews: "Կարծիքներ",
     orders: "Պատվերներ",
+    subscribers: "Բաժանորդներ",
+    activeSubscribers: "Ակտիվ բաժանորդներ",
     ordersHint:
       "Նշեք պատվերը առաքված, երբ հաճախորդը ստացել է այն։ Հաճախորդին էլ. փոստով կուղարկվի կարծիք թողնելու անձնական հղում։",
     ordersToDeliver: "Առաքման սպասող",
@@ -381,6 +383,8 @@ const copy = {
     brands: "Бренды",
     reviews: "Отзывы",
     orders: "Заказы",
+    subscribers: "Подписчики",
+    activeSubscribers: "Активные подписчики",
     ordersHint:
       "Отметьте заказ доставленным, когда клиент его получил. Клиенту придёт письмо с персональной ссылкой для отзыва.",
     ordersToDeliver: "Ждут доставки",
@@ -590,6 +594,8 @@ const copy = {
     brands: "Brands",
     reviews: "Reviews",
     orders: "Orders",
+    subscribers: "Subscribers",
+    activeSubscribers: "Active subscribers",
     ordersHint:
       "Mark an order delivered once the customer has received it. They get an email with a personal link to review what they bought.",
     ordersToDeliver: "To deliver",

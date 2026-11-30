@@ -17,8 +17,16 @@ export class DashboardPage {
   readonly resources = ["products", "categories", "brands"] as const;
   readonly counts = signal<Record<string, number> | null>(null);
   readonly error = signal(false);
+  /** ACTIVE discount-news subscribers; null while loading or unavailable. */
+  readonly activeSubscribers = signal<number | null>(null);
   constructor() {
     this.load();
+    this.http
+      .get<{ active: number }>("/api/v1/admin/newsletter/stats")
+      .subscribe({
+        next: (stats) => this.activeSubscribers.set(stats.active),
+        error: () => this.activeSubscribers.set(null),
+      });
   }
   load(): void {
     this.counts.set(null);

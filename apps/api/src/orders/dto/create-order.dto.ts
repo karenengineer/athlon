@@ -4,6 +4,7 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsIn,
   IsInt,
@@ -71,6 +72,11 @@ export class OrderItemDto {
 export class CreateOrderDto {
   @IsIn(["hy", "ru", "en"])
   locale!: "hy" | "ru" | "en";
+
+  /** The optional, unticked "Send me news about discounts" checkbox. */
+  @IsOptional()
+  @IsBoolean()
+  newsletter?: boolean;
 
   @IsOptional()
   @IsIn(["CARD", "CASH_ON_DELIVERY"])

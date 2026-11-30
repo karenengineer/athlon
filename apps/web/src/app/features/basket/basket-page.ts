@@ -51,6 +51,7 @@ import {
   retainSandboxRequestKey,
   retireSandboxRequest,
 } from "../admin/card-payment-test/sandbox-payment-request";
+import { newsletterCopy } from "../newsletter/newsletter-copy";
 import { BasketSuggestions } from "./basket-suggestions";
 
 @Component({
@@ -69,6 +70,9 @@ export class BasketPage {
   readonly orderError = signal("");
   readonly validationAttempted = signal(false);
   readonly privacyAccepted = signal(false);
+  /** "Send me discount news": optional and never pre-ticked. */
+  readonly newsletterOptIn = signal(false);
+  readonly newsletterCopy = newsletterCopy;
   readonly cardPaymentsEnabled = signal(false);
   private readonly settingsLoaded = signal(false);
   /** Checkout is card-only, so ordering online stops when card payments are off. */
@@ -554,6 +558,7 @@ export class BasketPage {
           paymentMethod,
           customer: { name, email, phone, address },
           items,
+          ...(this.newsletterOptIn() ? { newsletter: true } : {}),
         },
         key,
       )

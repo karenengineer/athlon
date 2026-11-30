@@ -99,12 +99,21 @@ describe("admin route boundaries and UI", () => {
         meta: { page: 1, pageSize: 1, total, totalPages: total },
       });
     }
+    http
+      .expectOne("/api/v1/admin/newsletter/stats")
+      .flush({ active: 15, pending: 1, unsubscribed: 0, newThisMonth: 4 });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain("42");
     expect(fixture.nativeElement.textContent).toContain("7");
     TestBed.inject(AdminI18nService).setLocale("en");
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain("Products");
+    const subscribers = fixture.nativeElement.querySelector(
+      "[data-testid=dashboard-subscribers]",
+    );
+    expect(subscribers.textContent).toContain("Active subscribers");
+    expect(subscribers.textContent).toContain("15");
+    expect(subscribers.getAttribute("href")).toBe("/admin/subscribers");
   });
 
   it("keeps the admin shell and shows an actionable retry after failed logout", async () => {

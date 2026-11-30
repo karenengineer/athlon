@@ -101,6 +101,14 @@ export const routes: Routes = [
             (module) => module.BasketPage,
           ),
       },
+      ...(["confirmed", "unsubscribed"] as const).map((kind) => ({
+        path: `newsletter/${kind}`,
+        data: { newsletter: kind },
+        loadComponent: () =>
+          import("./features/newsletter/newsletter-status-page").then(
+            (module) => module.NewsletterStatusPage,
+          ),
+      })),
       {
         path: "review/:token",
         loadComponent: () =>

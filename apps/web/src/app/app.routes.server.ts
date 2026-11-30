@@ -23,6 +23,15 @@ export const serverRoutes: ServerRoute[] = [
     },
   },
   {
+    // Landing pages for the newsletter confirm and unsubscribe links.
+    path: ":locale/newsletter/**",
+    renderMode: RenderMode.Server,
+    headers: {
+      "X-Robots-Tag": "noindex, nofollow",
+      "Referrer-Policy": "no-referrer",
+    },
+  },
+  {
     path: "admin",
     renderMode: RenderMode.Client,
     headers: { "X-Robots-Tag": "noindex, nofollow" },

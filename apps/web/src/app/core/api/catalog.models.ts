@@ -102,6 +102,8 @@ export interface CreateOrderRequest {
   locale: "hy" | "ru" | "en";
   paymentMethod: "CARD" | "CASH_ON_DELIVERY";
   customer: { name: string; email: string; phone: string; address: string };
+  /** Optional "Send me discount news" checkbox; never pre-ticked. */
+  newsletter?: boolean;
   items: {
     productId: string;
     quantity: number;

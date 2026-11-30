@@ -9,6 +9,11 @@
     ><span>{{ i18n.translate(resource) }}</span
     ><strong>{{ totals[resource] }}</strong></a
   >
+  } @if (activeSubscribers() !== null) {
+  <a routerLink="/admin/subscribers" data-testid="dashboard-subscribers"
+    ><span>{{ i18n.translate('activeSubscribers') }}</span
+    ><strong>{{ activeSubscribers() }}</strong></a
+  >
   }
 </div>
 @if (totals['products'] === 0 && totals['categories'] === 0 && totals['brands']

@@ -1,0 +1,140 @@
+<div class="heading">
+  <h1>{{ copy().title }}</h1>
+  <div class="actions">
+    <button
+      type="button"
+      data-testid="subscribers-csv"
+      [disabled]="exporting()"
+      (click)="exportCsv()"
+    >
+      {{ copy().exportCsv }}
+    </button>
+    <a
+      class="button primary"
+      data-testid="subscribers-compose"
+      routerLink="/admin/subscribers/send"
+      >{{ copy().compose }}</a
+    >
+  </div>
+</div>
+<p class="hint">{{ copy().hint }}</p>
+
+@if (stats(); as totals) {
+<div class="stats" data-testid="subscriber-stats">
+  <div class="stat">
+    <span>{{ copy().active }}</span
+    ><strong data-stat="active">{{ totals.active }}</strong>
+  </div>
+  <div class="stat">
+    <span>{{ copy().newThisMonth }}</span
+    ><strong data-stat="newThisMonth">{{ totals.newThisMonth }}</strong>
+  </div>
+  <div class="stat">
+    <span>{{ copy().pending }}</span
+    ><strong data-stat="pending">{{ totals.pending }}</strong>
+  </div>
+  <div class="stat">
+    <span>{{ copy().unsubscribed }}</span
+    ><strong data-stat="unsubscribed">{{ totals.unsubscribed }}</strong>
+  </div>
+</div>
+}
+
+<form class="filters" (submit)="search($event)">
+  <div>
+    <label for="subscriber-q">{{ copy().search }}</label>
+    <input
+      id="subscriber-q"
+      type="search"
+      maxlength="320"
+      [value]="q()"
+      (input)="q.set($any($event.target).value)"
+    />
+  </div>
+  <div>
+    <label for="subscriber-status">{{ copy().status }}</label>
+    <select
+      id="subscriber-status"
+      [value]="status()"
+      (change)="status.set($any($event.target).value)"
+    >
+      <option value="">{{ copy().allStatuses }}</option>
+      @for (option of statuses; track option) {
+      <option [value]="option">{{ statusLabel(option) }}</option>
+      }
+    </select>
+  </div>
+  <button type="submit" data-testid="subscriber-search">
+    {{ copy().find }}
+  </button>
+</form>
+
+@if (failed()) {
+<p role="alert">{{ copy().error }}</p>
+} @else if (list(); as result) { @if (result.items.length === 0) {
+<p>{{ copy().none }}</p>
+} @else {
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>{{ copy().email }}</th>
+        <th>{{ copy().status }}</th>
+        <th>{{ copy().language }}</th>
+        <th>{{ copy().source }}</th>
+        <th>{{ copy().subscribed }}</th>
+        <th>{{ copy().confirmed }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (subscriber of result.items; track subscriber.id) {
+      <tr data-testid="subscriber-row">
+        <td>{{ subscriber.email }}</td>
+        <td>
+          <span class="badge" [attr.data-status]="subscriber.status"
+            >{{ statusLabel(subscriber.status) }}</span
+          >
+          @if (subscriber.unsubscribedAt && subscriber.status ===
+          "UNSUBSCRIBED") {
+          <small>{{ subscriber.unsubscribedAt | date: "dd.MM.yyyy" }}</small>
+          }
+        </td>
+        <td>{{ subscriber.locale.toUpperCase() }}</td>
+        <td>
+          {{ subscriber.source === "checkout" ? copy().checkout : copy().footer
+          }}
+        </td>
+        <td>{{ subscriber.createdAt | date: "dd.MM.yyyy HH:mm" }}</td>
+        <td>
+          {{ subscriber.confirmedAt ? (subscriber.confirmedAt | date:
+          "dd.MM.yyyy HH:mm") : "—" }}
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (result.meta.totalPages > 1) {
+<nav class="pagination" aria-label="Pagination">
+  <button
+    type="button"
+    [disabled]="result.meta.page <= 1"
+    (click)="goTo(result.meta.page - 1)"
+  >
+    {{ copy().previous }}
+  </button>
+  <span
+    >{{ copy().page }} {{ result.meta.page }} / {{ result.meta.totalPages
+    }}</span
+  >
+  <button
+    type="button"
+    [disabled]="result.meta.page >= result.meta.totalPages"
+    (click)="goTo(result.meta.page + 1)"
+  >
+    {{ copy().next }}
+  </button>
+</nav>
+} } } @else {
+<p role="status">{{ copy().loading }}</p>
+}

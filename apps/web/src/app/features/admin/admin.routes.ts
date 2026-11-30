@@ -101,6 +101,20 @@ export const adminRoutes: Routes = [
               import("./orders/order-list").then((module) => module.OrderList),
           },
           {
+            path: "subscribers/send",
+            loadComponent: () =>
+              import("./newsletter/newsletter-compose-page").then(
+                (module) => module.NewsletterComposePage,
+              ),
+          },
+          {
+            path: "subscribers",
+            loadComponent: () =>
+              import("./newsletter/subscribers-page").then(
+                (module) => module.SubscribersPage,
+              ),
+          },
+          {
             path: "reviews",
             loadComponent: () =>
               import("./reviews/review-list").then(

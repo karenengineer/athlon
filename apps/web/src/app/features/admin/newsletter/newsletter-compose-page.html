@@ -1,0 +1,156 @@
+<div class="heading">
+  <h1>{{ copy().composeTitle }}</h1>
+  <a class="button" routerLink="/admin/subscribers">{{ copy().back }}</a>
+</div>
+<p class="hint">{{ copy().composeHint }}</p>
+
+@if (campaign(); as current) {
+<section
+  class="panel progress"
+  data-testid="campaign-progress"
+  aria-live="polite"
+>
+  <h2>
+    {{ current.status === "SENDING" ? copy().progress : copy().done }}: {{
+    current.subjectEn }}
+  </h2>
+  <progress max="100" [value]="percent(current)"></progress>
+  <p>
+    {{ copy().sent }}: <b data-count="sent">{{ current.sent }}</b> / {{
+    current.total }} · {{ copy().failed }}:
+    <b data-count="failed">{{ current.failed }}</b> · {{ copy().skipped }}:
+    <b data-count="skipped">{{ current.skipped }}</b>
+  </p>
+</section>
+}
+
+<form class="panel" novalidate (submit)="$event.preventDefault()">
+  <div class="tabs" role="group" [attr.aria-label]="copy().language">
+    @for (language of languages; track language) {
+    <button
+      type="button"
+      [attr.data-tab]="language"
+      [attr.aria-pressed]="tab() === language"
+      [class.missing]="missing(language)"
+      (click)="tab.set(language)"
+    >
+      {{ language.toUpperCase() }}@if (missing(language)) { ⚠ }
+    </button>
+    }
+  </div>
+  <label for="newsletter-subject"
+    >{{ copy().subject }} ({{ tab().toUpperCase() }})</label
+  >
+  <input
+    id="newsletter-subject"
+    maxlength="150"
+    [value]="content()[tab()].subject"
+    (input)="update('subject', $any($event.target).value)"
+  />
+  <label for="newsletter-body"
+    >{{ copy().body }} ({{ tab().toUpperCase() }})</label
+  >
+  <textarea
+    id="newsletter-body"
+    maxlength="10000"
+    [value]="content()[tab()].body"
+    (input)="update('body', $any($event.target).value)"
+  ></textarea>
+  <small class="hint">{{ copy().bodyHint }}</small>
+
+  <div class="form-actions">
+    <button
+      type="button"
+      data-action="preview"
+      [disabled]="busy()"
+      (click)="preview()"
+    >
+      {{ copy().preview }}
+    </button>
+    <button
+      type="button"
+      data-action="test"
+      [disabled]="busy()"
+      (click)="sendTest()"
+    >
+      {{ copy().sendTest }}
+    </button>
+    <button
+      type="button"
+      class="primary"
+      data-action="send"
+      [disabled]="busy() || campaign()?.status === 'SENDING'"
+      (click)="askToSend()"
+    >
+      {{ copy().sendAll }}
+    </button>
+  </div>
+  @if (notice(); as message) {
+  <p
+    class="notice"
+    [class.warn]="message.warn"
+    role="status"
+    data-testid="newsletter-notice"
+  >
+    {{ message.text }}
+  </p>
+  }
+</form>
+
+@if (confirming()) {
+<section
+  class="panel confirm"
+  role="alertdialog"
+  aria-labelledby="confirm-title"
+  data-testid="newsletter-confirm"
+>
+  <h2 id="confirm-title">{{ copy().confirmTitle }}</h2>
+  <p>{{ confirmMessage() }}</p>
+  <label for="newsletter-confirm-text">SEND</label>
+  <input
+    id="newsletter-confirm-text"
+    autocomplete="off"
+    [value]="confirmText()"
+    (input)="confirmText.set($any($event.target).value)"
+  />
+  <div class="form-actions">
+    <button type="button" (click)="cancel()">{{ copy().cancel }}</button>
+    <button
+      type="button"
+      class="danger"
+      data-action="confirm-send"
+      [disabled]="confirmText() !== 'SEND' || busy()"
+      (click)="send()"
+    >
+      {{ copy().confirmButton }}
+    </button>
+  </div>
+</section>
+} @if (previews().length) {
+<div class="previews">
+  @for (item of previews(); track item.language) {
+  <figure>
+    <figcaption>
+      <b>{{ item.language.toUpperCase() }}</b> · {{ item.subject }}
+    </figcaption>
+    <iframe
+      sandbox=""
+      [title]="copy().preview + ' ' + item.language.toUpperCase()"
+      [srcdoc]="item.html"
+    ></iframe>
+  </figure>
+  }
+</div>
+} @if (recent().length) {
+<h2>{{ copy().recent }}</h2>
+<ul class="campaigns">
+  @for (item of recent(); track item.id) {
+  <li>
+    <b>{{ item.subjectEn }}</b> · {{ item.createdAt | date: "dd.MM.yyyy HH:mm"
+    }} · {{ item.status === "SENDING" ? copy().progress : copy().done }} · {{
+    copy().sent }} {{ item.sent }}/{{ item.total }}, {{ copy().failed }} {{
+    item.failed }}
+  </li>
+  }
+</ul>
+}

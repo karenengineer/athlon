@@ -52,6 +52,8 @@ export const environmentSchema = Joi.object({
     .email()
     .empty("")
     .default("orders@athlonsport.am"),
+  // Sender for discount-news emails; falls back to ORDER_FROM_EMAIL.
+  NEWSLETTER_FROM_EMAIL: Joi.string().email().empty("").optional(),
   // Storefront origin used in links emailed to customers (review links).
   PUBLIC_SITE_ORIGIN: Joi.string()
     .uri({ scheme: ["https", "http"] })
