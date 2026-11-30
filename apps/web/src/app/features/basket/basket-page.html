@@ -341,6 +341,18 @@
           >
           }
         </div>
+        <label class="newsletter-opt-in" for="order-newsletter">
+          <input
+            id="order-newsletter"
+            name="newsletter"
+            type="checkbox"
+            data-testid="order-newsletter"
+            [disabled]="submitting()"
+            [checked]="newsletterOptIn()"
+            (change)="newsletterOptIn.set($any($event.target).checked)"
+          />
+          <span>{{ newsletterCopy[i18n.locale()].checkoutOptIn }}</span>
+        </label>
         <button
           type="submit"
           class="order-button"

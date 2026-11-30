@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { NewsletterModule } from "../newsletter/newsletter.module";
 import { ReviewsModule } from "../reviews/reviews.module";
 import { AdminOrdersController } from "./admin-orders.controller";
 import { AdminOrdersService } from "./admin-orders.service";
@@ -21,7 +22,7 @@ import { AdminSandboxPaymentsService } from "./admin-sandbox-payments.service";
 import { CardPaymentReconcilerService } from "./card-payment-reconciler.service";
 
 @Module({
-  imports: [ReviewsModule],
+  imports: [ReviewsModule, NewsletterModule],
   controllers: [
     AdminOrdersController,
     OrdersController,

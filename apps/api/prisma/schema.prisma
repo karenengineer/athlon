@@ -585,3 +585,87 @@ model ProductReview {
   @@index([productId, status, createdAt])
   @@index([status, createdAt])
 }
+
+enum NewsletterStatus {
+  PENDING
+  ACTIVE
+  UNSUBSCRIBED
+}
+
+enum NewsletterSource {
+  FOOTER
+  CHECKOUT
+}
+
+enum NewsletterCampaignStatus {
+  SENDING
+  DONE
+}
+
+enum NewsletterDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+/// Discount-news subscribers (double opt-in). Only SHA-256 hashes of the
+/// confirm and unsubscribe tokens are stored.
+model NewsletterSubscriber {
+  id                    String               @id @default(uuid()) @db.Uuid
+  email                 String               @unique @db.VarChar(320)
+  locale                Locale
+  status                NewsletterStatus     @default(PENDING)
+  source                NewsletterSource
+  confirmTokenHash      String?              @unique @db.Char(64)
+  confirmTokenExpiresAt DateTime?
+  confirmSentAt         DateTime?
+  unsubscribeTokenHash  String               @unique @db.Char(64)
+  consentAt             DateTime
+  confirmedAt           DateTime?
+  unsubscribedAt        DateTime?
+  deliveries            NewsletterDelivery[]
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  @@index([status, confirmedAt])
+}
+
+/// One discount newsletter, written in all three languages and sent to each
+/// ACTIVE subscriber in their own language, in small batches.
+model NewsletterCampaign {
+  id             String                   @id @default(uuid()) @db.Uuid
+  subjectHy      String                   @db.VarChar(150)
+  subjectRu      String                   @db.VarChar(150)
+  subjectEn      String                   @db.VarChar(150)
+  bodyHy         String
+  bodyRu         String
+  bodyEn         String
+  status         NewsletterCampaignStatus @default(SENDING)
+  total          Int
+  createdByEmail String                   @db.VarChar(320)
+  deliveries     NewsletterDelivery[]
+  createdAt      DateTime                 @default(now())
+  finishedAt     DateTime?
+
+  @@index([status, createdAt])
+}
+
+/// A campaign email to one subscriber. Each carries its own unsubscribe token
+/// (hash stored), so links in older emails keep working.
+model NewsletterDelivery {
+  id                   String                   @id @default(uuid()) @db.Uuid
+  campaignId           String                   @db.Uuid
+  campaign             NewsletterCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  subscriberId         String                   @db.Uuid
+  subscriber           NewsletterSubscriber     @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  status               NewsletterDeliveryStatus @default(PENDING)
+  attempts             Int                      @default(0)
+  unsubscribeTokenHash String?                  @unique @db.Char(64)
+  sentAt               DateTime?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+
+  @@unique([campaignId, subscriberId])
+  @@index([campaignId, status])
+}

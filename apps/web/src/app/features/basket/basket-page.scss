@@ -297,6 +297,28 @@ h1 {
   box-shadow: none;
 }
 
+.order-form .newsletter-opt-in {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #2c2c31;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.order-form .newsletter-opt-in input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: #171719;
+  cursor: pointer;
+}
+
 .privacy-consent a {
   color: #b0124f;
   font-weight: 800;

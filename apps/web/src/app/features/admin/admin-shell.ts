@@ -23,6 +23,7 @@ export class AdminShell {
     { key: "brands", path: "/admin/brands" },
     { key: "orders", path: "/admin/orders" },
     { key: "reviews", path: "/admin/reviews" },
+    { key: "subscribers", path: "/admin/subscribers" },
     { key: "sandboxPayments", path: "/admin/sandbox-payments" },
   ];
   readonly financeLinks: readonly {

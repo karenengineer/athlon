@@ -885,6 +885,36 @@ describe("BasketPage", () => {
     ).toContain("Could not submit your order.");
   });
 
+  it("offers an optional, unticked discount-news checkbox and sends it only when ticked", () => {
+    const { fixture } = createBasketFixture();
+    fixture.componentInstance.i18n.setLocale("en");
+    fixture.detectChanges();
+    const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
+    const optIn = form.querySelector<HTMLInputElement>(
+      '[data-testid="order-newsletter"]',
+    )!;
+    expect(optIn.checked).toBe(false);
+    expect(optIn.required).toBe(false);
+    expect(optIn.closest("label")?.textContent).toContain(
+      "Send me discount news",
+    );
+
+    optIn.click();
+    fillOrderForm(form, {
+      customerName: "Ani",
+      customerEmail: "ani@example.com",
+      customerPhone: "+374 91 123456",
+      deliveryAddress: "Yerevan, Abovyan 1",
+    });
+    form.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true }),
+    );
+    const req = http.expectOne((request) =>
+      request.url.endsWith("/public/orders"),
+    );
+    expect(req.request.body.newsletter).toBe(true);
+  });
+
   it("keeps the basket and checkout values when order submission fails", () => {
     const { fixture, basket } = createBasketFixture();
     const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
