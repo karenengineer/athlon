@@ -15,8 +15,8 @@ export function loadChristmasDecorations(document: Document): void {
   Object.assign(window, {
     XMAS_CONFIG: {
       hatTarget: mobile ? ".mobile-brand" : ".brand .favicon-logo",
-      // Fits the 64px (desktop) / 44px (mobile) round logo.
-      hatScale: 0.85,
+      // A small hat that sits on top of the 64px / 44px round logo.
+      hatScale: 0.6,
       // Minimal look: Santa hat and gentle white snow, no string lights
       // over the content.
       lights: false,
