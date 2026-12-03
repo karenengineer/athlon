@@ -3,3 +3,5 @@ dist
 coverage
 apps/api/src/generated/prisma
 pnpm-lock.yaml
+# Vendored seasonal script, kept byte-for-byte as supplied
+apps/web/public/christmas.js
