@@ -30,12 +30,13 @@ export class App {
         Object.assign(window, {
           XMAS_CONFIG: {
             hatTarget: mobile ? ".mobile-brand" : ".brand .favicon-logo",
-            lightsTarget: "app-header",
             // Fits the 64px (desktop) / 44px (mobile) round logo.
             hatScale: 0.85,
-            // A touch deeper than the default so flakes read on the light
-            // grey sections as well as the black hero.
-            snowColor: "#9cc0e6",
+            // Minimal look: Santa hat and gentle white snow, no string
+            // lights over the content.
+            lights: false,
+            snowColor: "#ffffff",
+            snowMax: 70,
           },
         });
         const script = document.createElement("script");
