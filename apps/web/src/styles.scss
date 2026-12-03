@@ -252,10 +252,19 @@ body.basket-drawer-open {
   overflow: hidden;
 }
 
-/* Seasonal decorations (public/christmas.js): the logo sits close to the top
-   of the viewport, so keep the Santa hat low enough not to be cut off. */
+/* Seasonal decorations (public/christmas.js): the Santa hat sits on top of
+   the round logo, its brim resting on the top edge, so the logo stays
+   visible. The logo is close to the top of the viewport, so the hat is small
+   and placed in pixels rather than lifted by the script's default. */
 .brand > .xmas-hat,
 .mobile-brand > .xmas-hat {
-  left: -6px;
-  transform: translate(0, -34%) rotate(-16deg);
+  top: -9px;
+  left: 17px;
+  transform: rotate(-10deg);
+  transform-origin: 40% 85%;
+}
+
+.mobile-brand > .xmas-hat {
+  top: -10px;
+  left: 7px;
 }

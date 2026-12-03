@@ -30,7 +30,7 @@ describe("loadChristmasDecorations", () => {
     expect((scripts()[0] as HTMLScriptElement).defer).toBe(true);
     expect(config()).toEqual({
       hatTarget: ".brand .favicon-logo",
-      hatScale: 0.85,
+      hatScale: 0.6,
       lights: false,
       snowColor: "#ffffff",
       snowMax: 70,
