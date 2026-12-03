@@ -16,6 +16,8 @@
     end: '01-10',            // MM-DD, auto-disable (wraps over new year)
     snow: true,
     snowMax: 140,            // upper cap on flakes
+    snowDensity: 11000,      // screen px² per flake: lower = more flakes
+    snowSpeed: 1,            // fall speed multiplier: 1.5 = 50% faster
     snowColor: '#bcd6f0',    // pale blue reads on white AND dark backgrounds
     lights: true,
     lightsTarget: null,      // selector: hang lights under this element (e.g. 'header'); null = top of viewport
@@ -86,7 +88,7 @@
       w = innerWidth; h = innerHeight;
       c.width = w * dpr; c.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.min(CFG.snowMax, Math.round((w * h) / 11000));
+      var n = Math.min(CFG.snowMax, Math.round((w * h) / CFG.snowDensity));
       while (flakes.length < n) flakes.push(make(true));
       flakes.length = n;
     }
@@ -98,7 +100,7 @@
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
         f.p += 0.012 * dt;
-        f.y += f.v * (0.6 + f.r * 0.45) * dt;   // bigger = closer = faster
+        f.y += f.v * (0.6 + f.r * 0.45) * CFG.snowSpeed * dt;   // bigger = closer = faster
         f.x += Math.sin(f.p) * 0.45 * dt;
         if (f.y > h + 6) flakes[i] = f = make(false);
         if (f.x > w + 6) f.x = -6; else if (f.x < -6) f.x = w + 6;
