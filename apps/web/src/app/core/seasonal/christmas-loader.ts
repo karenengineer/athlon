@@ -15,13 +15,15 @@ export function loadChristmasDecorations(document: Document): void {
   Object.assign(window, {
     XMAS_CONFIG: {
       hatTarget: mobile ? ".mobile-brand" : ".brand .favicon-logo",
-      // A small hat that sits on top of the 64px / 44px round logo.
-      hatScale: 0.6,
-      // Minimal look: Santa hat and gentle white snow, no string lights
-      // over the content.
+      // 40px hat on the 64px desktop logo (30px minimum on mobile).
+      hatScale: 0.625,
+      // Santa hat and heavy white snow (≈2.5× the script's default
+      // density, 35% faster), no string lights over the content.
       lights: false,
       snowColor: "#ffffff",
-      snowMax: 70,
+      snowMax: 260,
+      snowDensity: 4500,
+      snowSpeed: 1.35,
     },
   });
   const script = document.createElement("script");

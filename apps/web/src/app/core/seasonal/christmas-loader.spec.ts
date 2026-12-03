@@ -30,10 +30,12 @@ describe("loadChristmasDecorations", () => {
     expect((scripts()[0] as HTMLScriptElement).defer).toBe(true);
     expect(config()).toEqual({
       hatTarget: ".brand .favicon-logo",
-      hatScale: 0.6,
+      hatScale: 0.625,
       lights: false,
       snowColor: "#ffffff",
-      snowMax: 70,
+      snowMax: 260,
+      snowDensity: 4500,
+      snowSpeed: 1.35,
     });
   });
 
