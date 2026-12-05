@@ -25,6 +25,7 @@ import { BasketDrawerService } from "../../core/basket/basket-drawer.service";
 import { filter, map } from "rxjs";
 import { Footer } from "../footer/footer";
 import { Header } from "../header/header";
+import { INSTAGRAM_DM_URL } from "../../core/social-links";
 
 @Component({
   selector: "app-public-shell",
@@ -47,6 +48,21 @@ import { Header } from "../header/header";
     @if (!checkoutFlow()) {
       <app-basket-drawer />
     }
+    <a
+      class="floating-instagram"
+      data-testid="floating-instagram-link"
+      [href]="instagramDmUrl"
+      target="_blank"
+      rel="noopener"
+      [attr.aria-label]="i18n.t('instagramDmLabel')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="0.8" class="dot" />
+      </svg>
+      <span>{{ i18n.t("instagramDm") }}</span>
+    </a>
     <a
       class="floating-basket"
       data-testid="floating-basket-link"
@@ -98,6 +114,42 @@ import { Header } from "../header/header";
       min-height: 60vh;
       background: #f0f0f2;
     }
+    .floating-instagram {
+      position: fixed;
+      z-index: 100;
+      left: max(16px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 18px 0 14px;
+      border-radius: 999px;
+      color: #fff;
+      background: #e1306c;
+      box-shadow: 0 10px 28px rgb(0 0 0 / 24%);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .floating-instagram:active {
+      transform: scale(0.96);
+    }
+    .floating-instagram:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+    .floating-instagram svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+    .floating-instagram .dot {
+      fill: currentColor;
+      stroke: none;
+    }
     .floating-basket {
       position: fixed;
       z-index: 100;
@@ -147,6 +199,7 @@ export class PublicShell {
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
   readonly basket = inject(BasketService);
+  readonly instagramDmUrl = INSTAGRAM_DM_URL;
   private readonly basketDrawer = inject(BasketDrawerService);
 
   /** The floating basket opens the slide-out basket; modified clicks still navigate. */

@@ -1,5 +1,7 @@
 export const INSTAGRAM_PROFILE_URL =
   "https://www.instagram.com/athlon.sports.nutrition/";
+/** Opens a direct message to the store in the Instagram app. */
+export const INSTAGRAM_DM_URL = "https://ig.me/m/athlon.sports.nutrition";
 export const ORDER_PHONE_DISPLAY = "041 44 88 55";
 export const ORDER_PHONE_HREF = "tel:+37441448855";
 export const FACEBOOK_PROFILE_URL =
