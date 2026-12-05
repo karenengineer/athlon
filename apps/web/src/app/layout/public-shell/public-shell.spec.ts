@@ -70,3 +70,34 @@ describe("PublicShell floating basket", () => {
     expect(badge.textContent?.trim()).toBe("2");
   });
 });
+
+describe("PublicShell floating Instagram button", () => {
+  it("keeps a fixed Instagram direct-message link visible", async () => {
+    await TestBed.configureTestingModule({
+      imports: [PublicShell],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap({ locale: "hy" })) },
+        },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PublicShell);
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector(
+      "[data-testid='floating-instagram-link']",
+    ) as HTMLAnchorElement;
+
+    expect(link).not.toBeNull();
+    expect(getComputedStyle(link).position).toBe("fixed");
+    expect(link.getAttribute("href")).toBe(
+      "https://ig.me/m/athlon.sports.nutrition",
+    );
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+    expect(link.getAttribute("aria-label")).toBe("Գրել մեզ Instagram-ով");
+    expect(link.textContent?.trim()).toBe("Գրել մեզ");
+  });
+});

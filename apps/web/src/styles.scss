@@ -274,3 +274,10 @@ body.basket-drawer-open {
   top: -5px;
   left: 13px;
 }
+
+/* The snow toggle sits bottom-left by default, where the floating Instagram
+   button now lives: lift it above that button. */
+body > .xmas-toggle {
+  left: max(20px, env(safe-area-inset-left));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 60px);
+}

@@ -125,6 +125,8 @@ type Copy = {
   chatWhatsapp: string;
   chatViber: string;
   chatTelegram: string;
+  instagramDm: string;
+  instagramDmLabel: string;
   pwaHowTo: string;
   pwaGuideTitle: string;
   pwaStepShareChrome: string;
@@ -344,6 +346,8 @@ const copy: Record<Locale, Copy> = {
     chatWhatsapp: "Написать в WhatsApp",
     chatViber: "Написать в Viber",
     chatTelegram: "Написать в Telegram",
+    instagramDm: "Написать нам",
+    instagramDmLabel: "Написать нам в Instagram",
     pwaHowTo: "Как?",
     pwaGuideTitle: "Добавьте ATHLON на экран «Домой»",
     pwaStepShareChrome: "Нажмите «Поделиться» в адресной строке вверху.",
@@ -583,6 +587,8 @@ const copy: Record<Locale, Copy> = {
     chatWhatsapp: "Գրել WhatsApp-ով",
     chatViber: "Գրել Viber-ով",
     chatTelegram: "Գրել Telegram-ով",
+    instagramDm: "Գրել մեզ",
+    instagramDmLabel: "Գրել մեզ Instagram-ով",
     pwaHowTo: "Ինչպե՞ս",
     pwaGuideTitle: "Ավելացրեք ATHLON-ը գլխավոր էկրանին",
     pwaStepShareChrome:
@@ -825,6 +831,8 @@ const copy: Record<Locale, Copy> = {
     chatWhatsapp: "Message us on WhatsApp",
     chatViber: "Message us on Viber",
     chatTelegram: "Message us on Telegram",
+    instagramDm: "Message us",
+    instagramDmLabel: "Message us on Instagram",
     pwaHowTo: "How?",
     pwaGuideTitle: "Add ATHLON to your Home Screen",
     pwaStepShareChrome: "Tap Share in the address bar at the top.",
