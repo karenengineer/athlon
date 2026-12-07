@@ -1,4 +1,7 @@
 import { Component, inject } from "@angular/core";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
+import { ConsentService } from "../../core/analytics/consent.service";
+import { consentCopy } from "../../shared/consent-banner/consent-copy";
 import { RouterLink } from "@angular/router";
 import { ChatButtons } from "../../shared/chat-buttons/chat-buttons";
 import { NewsletterForm } from "../../features/newsletter/newsletter-form";
@@ -47,6 +50,16 @@ import {
           <a [routerLink]="['/', i18n.locale(), page]">{{
             information[i18n.locale()].pages[page]
           }}</a>
+        }
+        @if (analytics.configured()) {
+          <button
+            type="button"
+            class="cookie-settings"
+            data-testid="cookie-settings"
+            (click)="consent.reopen()"
+          >
+            {{ consentCopy[i18n.locale()].settings }}
+          </button>
         }
       </nav>
       <div class="footer-socials" aria-label="Social links">
@@ -129,6 +142,19 @@ import {
       flex-wrap: wrap;
       gap: 0 20px;
     }
+    .footer-information .cookie-settings {
+      min-height: 44px;
+      padding: 10px 0;
+      border: 0;
+      color: inherit;
+      background: none;
+      font: inherit;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .footer-information .cookie-settings:hover {
+      color: #fff;
+    }
     .footer-information a {
       min-height: 44px;
       display: inline-flex;
@@ -182,5 +208,8 @@ export class Footer {
   readonly guides = guidesCopy;
   readonly business = businessDetails;
   readonly informationPages = informationPageIds;
+  readonly analytics = inject(AnalyticsService);
+  readonly consent = inject(ConsentService);
+  readonly consentCopy = consentCopy;
   readonly year = new Date().getFullYear();
 }

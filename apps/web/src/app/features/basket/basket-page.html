@@ -194,7 +194,13 @@
         "symbol-narrow" : "1.0-0" }} } @else { {{ i18n.t("contactPrice") }}
         }</strong
       >
-      <form class="order-form" novalidate (submit)="submitOrder($event)">
+      <form
+        class="order-form"
+        novalidate
+        data-clarity-mask="true"
+        (focusin)="onCheckoutStart()"
+        (submit)="submitOrder($event)"
+      >
         <label for="order-name">
           <span>{{ i18n.t("orderCustomerName") }}</span>
           <input

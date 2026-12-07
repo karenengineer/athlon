@@ -1,4 +1,5 @@
 import { CurrencyPipe, DOCUMENT } from "@angular/common";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
 import {
   Component,
   computed,
@@ -36,6 +37,7 @@ const SWIPE_CLOSE_PX = 90;
 export class BasketDrawer {
   readonly i18n = inject(I18nService);
   readonly basket = inject(BasketService);
+  private readonly analytics = inject(AnalyticsService);
   readonly drawer = inject(BasketDrawerService);
   private readonly document = inject(DOCUMENT);
   private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
@@ -99,6 +101,7 @@ export class BasketDrawer {
   }
 
   private onOpen(): void {
+    this.analytics.viewCart(this.basket.items());
     const view = this.document.defaultView;
     this.returnFocus = this.document.activeElement as HTMLElement | null;
     this.document.body.classList.add("basket-drawer-open");

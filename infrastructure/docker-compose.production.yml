@@ -99,6 +99,9 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV}
       SSR_API_BASE_URL: http://api:3000/api/v1
+      # Analytics (optional): empty = off. Public IDs, not secrets.
+      GA4_MEASUREMENT_ID: ${GA4_MEASUREMENT_ID:-}
+      CLARITY_PROJECT_ID: ${CLARITY_PROJECT_ID:-}
     healthcheck:
       test:
         [

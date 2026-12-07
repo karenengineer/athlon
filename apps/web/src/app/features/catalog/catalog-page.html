@@ -163,8 +163,8 @@
   @case ("error") { <app-status-panel kind="error" (retry)="retry()" /> } @case
   ("not-found") { <app-status-panel kind="not-found" /> } @case ("empty") {
   <app-status-panel [kind]="hasActiveFilters() ? 'no-results' : 'empty'" /> }
-  @default { <app-product-grid [products]="products()" /> } } @if (state() ===
-  "ready" && meta().totalPages > 1) {
+  @default { <app-product-grid listName="catalog" [products]="products()" /> } }
+  @if (state() === "ready" && meta().totalPages > 1) {
   <nav class="pagination" aria-label="Pagination">
     @if (meta().page > 1) {
     <a

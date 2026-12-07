@@ -52,6 +52,7 @@ import {
   retireSandboxRequest,
 } from "../admin/card-payment-test/sandbox-payment-request";
 import { newsletterCopy } from "../newsletter/newsletter-copy";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
 import { BasketSuggestions } from "./basket-suggestions";
 
 @Component({
@@ -122,7 +123,11 @@ export class BasketPage {
   private readonly cardPaymentTestApi = inject(CardPaymentTestApiService);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly analytics = inject(AnalyticsService);
+  private checkoutStarted = false;
+
   constructor() {
+    afterNextRender(() => this.analytics.viewCart(this.basket.items()));
     this.route.parent?.paramMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
@@ -479,6 +484,7 @@ export class BasketPage {
       return;
     }
     if (this.submitting() || !this.basket.items().length) return;
+    this.analytics.addShippingInfo(this.basket.items());
 
     if (this.cardPaymentTestMode) {
       if (
@@ -587,7 +593,10 @@ export class BasketPage {
             this.liveCheckout.set(tracked);
             this.paymentPending.set(true);
             this.submitting.set(false);
-            this.redirectToCheckout(response.checkoutUrl);
+            if (this.newsletterOptIn()) this.analytics.signUp("checkout");
+            this.analytics.addPaymentInfo(this.basket.items(), () =>
+              this.redirectToCheckout(response.checkoutUrl),
+            );
             return;
           }
           // Only a hosted card checkout is a valid answer for a new order.
@@ -603,6 +612,13 @@ export class BasketPage {
           this.submitting.set(false);
         },
       });
+  }
+
+  /** begin_checkout: the shopper starts filling in the order form. */
+  onCheckoutStart(): void {
+    if (this.checkoutStarted || !this.basket.items().length) return;
+    this.checkoutStarted = true;
+    this.analytics.beginCheckout(this.basket.items());
   }
 
   setPrivacyAccepted(accepted: boolean): void {

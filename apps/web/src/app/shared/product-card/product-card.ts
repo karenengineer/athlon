@@ -10,8 +10,11 @@ import {
 import { I18nService } from "../../core/i18n/i18n.service";
 import { BasketDrawerService } from "../../core/basket/basket-drawer.service";
 import { imageAlt } from "../../core/seo/image-alt";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
+import { ProductListContext } from "../product-grid/product-list-context";
 
 @Component({
+  host: { "(click)": "trackSelect($event)" },
   selector: "app-product-card",
   imports: [CurrencyPipe, RouterLink, ProductVideoPreview],
   templateUrl: "./product-card.html",
@@ -23,6 +26,8 @@ export class ProductCard {
   readonly eager = input(false);
   readonly i18n = inject(I18nService);
   readonly basket = inject(BasketService);
+  private readonly analytics = inject(AnalyticsService);
+  private readonly listContext = inject(ProductListContext, { optional: true });
   private readonly basketDrawer = inject(BasketDrawerService);
   readonly quantityInBasket = computed(
     () =>
@@ -85,6 +90,14 @@ export class ProductCard {
 
   decrementBasket(): void {
     this.basket.update(this.product().id, this.quantityInBasket() - 1);
+  }
+
+  /** select_item when a link to the product page is clicked. */
+  trackSelect(event: Event): void {
+    const link = (event.target as Element | null)?.closest?.("a[href]");
+    if (!link?.getAttribute("href")?.includes("/product/")) return;
+    const listName = this.listContext?.name();
+    if (listName) this.analytics.selectItem(listName, this.product());
   }
 
   inBasket(): boolean {

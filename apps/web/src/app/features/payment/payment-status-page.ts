@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, signal } from "@angular/core";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import {
@@ -38,6 +39,7 @@ const referencePattern = /^ATH-[A-F0-9]{32}$/;
     <section
       class="payment page-width"
       role="status"
+      data-clarity-mask="true"
       aria-live="polite"
       [attr.aria-busy]="view() === 'CHECKING'"
     >
@@ -167,6 +169,7 @@ export class PaymentStatusPage {
   readonly reference = signal("");
   private readonly api = inject(CatalogApiService);
   private readonly basket = inject(BasketService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly route = inject(ActivatedRoute);
   private readonly metadata = createPageMetadata();
   private readonly refresh = new Subject<void>();
@@ -196,6 +199,8 @@ export class PaymentStatusPage {
         this.view.set(view);
         if (view === "PAID" && !this.basketCleared) {
           this.basketCleared = true;
+          // Bank-verified by the API; the basket still holds the order.
+          this.analytics.purchase(this.reference(), this.basket.items());
           this.basket.clear();
           clearPaidLiveCardCheckout(this.reference());
         }

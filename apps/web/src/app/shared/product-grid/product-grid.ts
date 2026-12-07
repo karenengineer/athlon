@@ -1,11 +1,14 @@
-import { Component, input } from "@angular/core";
+import { Component, effect, inject, input, untracked } from "@angular/core";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
 import { Product } from "../../core/api/catalog.models";
 import { ProductCard } from "../product-card/product-card";
 import { RevealOnScroll } from "../reveal/reveal-on-scroll";
+import { ProductListContext } from "./product-list-context";
 
 @Component({
   selector: "app-product-grid",
   imports: [ProductCard, RevealOnScroll],
+  providers: [ProductListContext],
   template: `
     <div class="product-grid" [class.has-insert]="insertAfterFirstRow()">
       @for (product of products(); track product.id; let index = $index) {
@@ -73,6 +76,24 @@ import { RevealOnScroll } from "../reveal/reveal-on-scroll";
   `,
 })
 export class ProductGrid {
+  /** Analytics list name, e.g. "home" or "catalog". */
+  readonly listName = input("");
+  private readonly listContext = inject(ProductListContext);
+  private readonly analytics = inject(AnalyticsService);
+  private lastListed = "";
+
+  constructor() {
+    effect(() => {
+      const name = this.listName();
+      const products = this.products();
+      this.listContext.name.set(name);
+      const key = `${name}|${products.map((product) => product.id).join(",")}`;
+      if (!name || !products.length || key === this.lastListed) return;
+      this.lastListed = key;
+      untracked(() => this.analytics.viewItemList(name, products));
+    });
+  }
+
   readonly products = input.required<Product[]>();
   readonly eagerFirstRow = input(false);
   /** Places projected content after the first row of cards at every breakpoint. */

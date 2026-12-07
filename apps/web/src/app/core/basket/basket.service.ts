@@ -1,5 +1,6 @@
-import { computed, Injectable, signal } from "@angular/core";
+import { computed, inject, Injectable, signal } from "@angular/core";
 import { Product } from "../api/catalog.models";
+import { AnalyticsService } from "../analytics/analytics.service";
 
 export interface BasketItem {
   id: string;
@@ -10,6 +11,9 @@ export interface BasketItem {
   currency: "AMD";
   imageUrl: string;
   quantity: number;
+  /** For analytics reports only; absent on items saved before they existed. */
+  brand?: { name: string } | null;
+  category?: { name: string };
 }
 
 // Basket entries saved before the category restriction contain only the slug.
@@ -74,11 +78,23 @@ function itemFromProduct(product: Product, quantity: number): BasketItem {
       product.images[0]?.thumbnailUrl ??
       "/placeholders/product-placeholder.svg",
     quantity,
+    brand: product.brand ? { name: product.brand.name } : null,
+    category: { name: product.category.name },
   };
+}
+
+/** Null when the service is created outside Angular (plain unit tests). */
+function optionalAnalytics(): AnalyticsService | null {
+  try {
+    return inject(AnalyticsService);
+  } catch {
+    return null;
+  }
 }
 
 @Injectable({ providedIn: "root" })
 export class BasketService {
+  private readonly analytics = optionalAnalytics();
   private readonly initialState = this.read();
   private settledReferences = this.initialState?.settledReferences ?? [];
   readonly items = signal<BasketItem[]>(this.initialState?.items ?? []);
@@ -104,10 +120,12 @@ export class BasketService {
       next.push(itemFromProduct(product, quantity));
     }
     this.setItems(next);
+    if (quantity > 0) this.analytics?.addToCart(product, quantity);
   }
 
   update(productId: string, quantity: number): void {
     const safeQuantity = Math.max(0, Math.floor(quantity));
+    const before = this.items().find((item) => item.id === productId);
     this.setItems(
       this.items()
         .map((item) =>
@@ -115,10 +133,18 @@ export class BasketService {
         )
         .filter((item) => item.quantity > 0),
     );
+    if (before) this.trackChange(before, safeQuantity - before.quantity);
   }
 
   remove(productId: string): void {
+    const removed = this.items().find((item) => item.id === productId);
     this.setItems(this.items().filter((item) => item.id !== productId));
+    if (removed) this.trackChange(removed, -removed.quantity);
+  }
+
+  private trackChange(item: BasketItem, delta: number): void {
+    if (delta > 0) this.analytics?.addToCart(item, delta);
+    else if (delta < 0) this.analytics?.removeFromCart(item, -delta);
   }
 
   clear(): void {
