@@ -196,7 +196,7 @@ const informationCopy = {
     privacy: [
       "Գաղտնիության քաղաքականություն",
       "Ինչպես է ATHLON-ը մշակում պատվերի և կապի տվյալները, օգտագործում դիտարկչի պահոցը և ընդունում տվյալների վերաբերյալ հարցումները։",
-      "Այս էջը բացատրում է athlon.am կայքի միջոցով տրամադրված տվյալների մշակումը։ Թարմացվել է՝ 4 նոյեմբերի 2026 թ․։",
+      "Այս էջը բացատրում է athlon.am կայքի միջոցով տրամադրված տվյալների մշակումը։ Թարմացվել է՝ 7 դեկտեմբերի 2026 թ․։",
       "Կարեն Գևորգյան",
     ],
   },
@@ -234,7 +234,7 @@ const informationCopy = {
     privacy: [
       "Политика конфиденциальности",
       "Как ATHLON обрабатывает данные заказов и контактов, использует хранилище браузера и принимает обращения о персональных данных.",
-      "Эта страница объясняет обработку данных, предоставленных через athlon.am. Обновлено: 4 ноября 2026 года.",
+      "Эта страница объясняет обработку данных, предоставленных через athlon.am. Обновлено: 7 декабря 2026 года.",
       "Карен Геворгян",
     ],
   },
@@ -272,7 +272,7 @@ const informationCopy = {
     privacy: [
       "Privacy policy",
       "How ATHLON handles order and contact data, uses browser storage and receives requests about personal data.",
-      "This page explains the handling of data provided through athlon.am. Updated: 4 November 2026.",
+      "This page explains the handling of data provided through athlon.am. Updated: 7 December 2026.",
       "Karen Gevorgyan",
     ],
   },

@@ -7,6 +7,7 @@ import {
 import express from "express";
 import { join } from "node:path";
 import { adminRobotsMiddleware } from "./admin-robots.middleware";
+import { withAnalyticsMeta } from "./analytics-meta";
 import { createSeoCrawlerMiddleware } from "./seo-crawler.middleware";
 import { setStaticHeaders } from "./static-headers";
 
@@ -41,11 +42,14 @@ app.use(
 /**
  * Handle all other requests by rendering the Angular application.
  */
+const addAnalyticsMeta = withAnalyticsMeta();
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
+    .then(async (response) =>
+      response
+        ? writeResponseToNodeResponse(await addAnalyticsMeta(response), res)
+        : next(),
     )
     .catch(next);
 });

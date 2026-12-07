@@ -281,3 +281,16 @@ body > .xmas-toggle {
   left: max(20px, env(safe-area-inset-left));
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 60px);
 }
+
+/* Analytics cookie banner open: keep the page bottom reachable and lift the
+   seasonal snow toggle above it (see shared/consent-banner). */
+body.consent-open {
+  padding-bottom: var(--consent-banner-height, 0px);
+}
+
+body.consent-open > .xmas-toggle {
+  bottom: calc(
+    max(18px, env(safe-area-inset-bottom)) + 60px +
+      var(--consent-banner-height, 0px)
+  );
+}

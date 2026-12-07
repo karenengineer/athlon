@@ -1,6 +1,15 @@
 import { CurrencyPipe, KeyValuePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
-import { Component, computed, DestroyRef, inject, signal } from "@angular/core";
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from "@angular/core";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import {
@@ -102,7 +111,16 @@ export class ProductPage {
   private swipeOrigin: { x: number; y: number } | null = null;
   private static readonly swipeThreshold = 40;
 
+  private readonly analytics = inject(AnalyticsService);
+  private viewedProductId = "";
+
   constructor() {
+    effect(() => {
+      const product = this.product();
+      if (!product || product.id === this.viewedProductId) return;
+      this.viewedProductId = product.id;
+      untracked(() => this.analytics.viewItem(product));
+    });
     combineLatest([this.route.paramMap, this.route.parent!.paramMap])
       .pipe(
         map(([routeParams, parentParams]) => ({

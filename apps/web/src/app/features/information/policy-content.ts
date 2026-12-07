@@ -47,7 +47,7 @@ export const policyContent: Record<
       description:
         "Ինչպես է ATHLON-ը մշակում պատվերի և կապի տվյալները, օգտագործում դիտարկչի պահոցը և ընդունում տվյալների վերաբերյալ հարցումները։",
       introduction:
-        "Այս էջը բացատրում է athlon.am կայքի միջոցով տրամադրված տվյալների մշակումը։ Թարմացվել է՝ 4 նոյեմբերի 2026 թ․։",
+        "Այս էջը բացատրում է athlon.am կայքի միջոցով տրամադրված տվյալների մշակումը։ Թարմացվել է՝ 7 դեկտեմբերի 2026 թ․։",
       sections: [
         {
           heading: "Տվյալների համար պատասխանատուն և կապը",
@@ -68,6 +68,10 @@ export const policyContent: Record<
         {
           heading: "Դիտարկչի պահոց և cookie-ներ",
           text: "Զամբյուղի տվյալներն ու ավարտված վճարման որոշ հղումներ պահվում են դիտարկչի տեղային պահոցում (localStorage)։ Հաճախորդի ձևի սևագիրը, վճարման ընտրությունը և կրկնվող հարցումները կանխող նույնացուցիչները պահվում են ընթացիկ ներդիրի նստաշրջանի պահոցում (sessionStorage)։ Անվտանգության cookie-ները կիրառվում են սահմանափակ հասանելիությամբ վճարման թեստի և կառավարման մուտքի համար։ Կայքը մինչև 30 օր cookie-ում պահում է, թե որ ապրանքանիշն է առաջինը ցուցադրվել գլխավոր էջում։ Դիտարկչի կայքի տվյալները մաքրելով կարող եք հեռացնել տեղային տվյալները․ դա չի ջնջում արդեն ուղարկված պատվերը։",
+        },
+        {
+          heading: "Վերլուծություն",
+          text: "Միայն եթե cookie-ների պատուհանում ընտրեք «Ընդունել», կայքը օգտագործում է Google Analytics (Google) և կարող է օգտագործել Microsoft Clarity (Microsoft)՝ հասկանալու, թե ինչպես է օգտագործվում կայքը․ դիտված էջերը, սարքի և դիտարկչի տեսակը, մոտավոր տեղակայությունը, որտեղից են գալիս այցելուները, ինչպես նաև քայլեր, ինչպիսիք են ապրանքի դիտումը, զամբյուղում ավելացնելը և վճարման սկիզբը։ Clarity-ն կարող է նաև գրանցել էջի հետ անանուն փոխազդեցությունները․ ձևերի դաշտերը, պատվերի և վճարման էջերը թաքցվում են։ Ձեր անունը, էլ. փոստը, հեռախոսը, հասցեն և վճարման տվյալները երբեք չեն ուղարկվում այդ ծառայություններին։ Գովազդ և ռեմարքեթինգ չի օգտագործվում։ Այդ ծառայությունները տեղադրում են իրենց cookie-ները (օրինակ՝ _ga, _clck) և կարող են տվյալները մշակել Հայաստանից դուրս։ Ձեր ընտրությունը ցանկացած պահի կարող եք փոխել կայքի ներքևում գտնվող «Cookie-ների կարգավորումներ» հղումով․ մերժելու դեպքում վերլուծությունը դադարում է, և դրա cookie-ները հեռացվում են։",
         },
         {
           heading: "Պահպանում և ձեր հարցումները",
@@ -119,7 +123,7 @@ export const policyContent: Record<
       description:
         "Как ATHLON обрабатывает данные заказов и контактов, использует хранилище браузера и принимает обращения о персональных данных.",
       introduction:
-        "Эта страница объясняет обработку данных, предоставленных через athlon.am. Обновлено: 4 ноября 2026 года.",
+        "Эта страница объясняет обработку данных, предоставленных через athlon.am. Обновлено: 7 декабря 2026 года.",
       sections: [
         {
           heading: "Ответственный за данные и контакты",
@@ -140,6 +144,10 @@ export const policyContent: Record<
         {
           heading: "Хранилище браузера и cookie",
           text: "Данные корзины и некоторые ссылки на завершенные платежи сохраняются в локальном хранилище браузера (localStorage). Черновик контактной формы, способ оплаты и идентификаторы для предотвращения повторных запросов сохраняются в хранилище сеанса вкладки (sessionStorage). Cookie безопасности используются для тестирования оплаты с ограниченным доступом и входа в панель управления. Сайт до 30 дней хранит в cookie информацию о том, какой бренд был показан первым на главной странице. Очистка данных сайта в браузере удаляет локальные сведения, но не удаляет уже отправленный заказ.",
+        },
+        {
+          heading: "Аналитика",
+          text: "Только если вы нажмете «Принять» в окне cookie, сайт использует Google Analytics (Google) и может использовать Microsoft Clarity (Microsoft), чтобы понимать, как используется сайт: просмотренные страницы, тип устройства и браузера, примерное местоположение, откуда пришли посетители, а также шаги вроде просмотра товара, добавления в корзину и начала оплаты. Clarity также может записывать обезличенные действия на странице; поля форм, страницы оформления заказа и оплаты скрываются. Ваше имя, электронная почта, телефон, адрес и платежные данные никогда не передаются этим сервисам. Реклама и ремаркетинг не используются. Эти сервисы устанавливают собственные cookie (например, _ga, _clck) и могут обрабатывать данные за пределами Армении. Изменить выбор можно в любой момент по ссылке «Настройки cookie» внизу сайта; при отказе аналитика отключается, а ее cookie удаляются.",
         },
         {
           heading: "Хранение и ваши обращения",
@@ -191,7 +199,7 @@ export const policyContent: Record<
       description:
         "How ATHLON handles order and contact data, uses browser storage and receives requests about personal data.",
       introduction:
-        "This page explains the handling of data provided through athlon.am. Updated: 4 November 2026.",
+        "This page explains the handling of data provided through athlon.am. Updated: 7 December 2026.",
       sections: [
         {
           heading: "Who is responsible and how to contact us",
@@ -212,6 +220,10 @@ export const policyContent: Record<
         {
           heading: "Browser storage and cookies",
           text: "Basket data and some references to completed payments are saved in the browser's local storage (localStorage). The customer form draft, payment choice and identifiers used to prevent repeat requests are saved in the tab's session storage (sessionStorage). Security cookies are used for the restricted payment test and administration sign-in. The site stores which brand was shown first on the homepage in a cookie for up to 30 days. Clearing the browser's site data removes local records; it does not delete an order already submitted.",
+        },
+        {
+          heading: "Analytics",
+          text: "Only if you choose Accept in the cookie banner, the site uses Google Analytics (Google) and may use Microsoft Clarity (Microsoft) to understand how it is used: pages viewed, device and browser type, approximate location, where visitors come from, and steps such as viewing a product, adding to the basket and starting payment. Clarity can also record anonymised page interactions; form fields and the checkout and payment pages are masked. Your name, email, phone, address and payment details are never sent to these services. Advertising and remarketing are not used. These services set their own cookies (for example _ga, _clck) and may process data outside Armenia. You can change your choice at any time with “Cookie settings” at the bottom of the site; declining stops analytics and removes its cookies.",
         },
         {
           heading: "Retention and your requests",

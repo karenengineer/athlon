@@ -20,12 +20,15 @@ import { BasketService } from "../../core/basket/basket.service";
 import { BasketBumpDirective } from "../../shared/basket-bump/basket-bump.directive";
 import { I18nService } from "../../core/i18n/i18n.service";
 import { PwaBanners } from "../../shared/pwa-banners/pwa-banners";
+import { ConsentBanner } from "../../shared/consent-banner/consent-banner";
 import { BasketDrawer } from "../../features/basket/basket-drawer";
 import { BasketDrawerService } from "../../core/basket/basket-drawer.service";
 import { filter, map } from "rxjs";
 import { Footer } from "../footer/footer";
 import { Header } from "../header/header";
 import { INSTAGRAM_DM_URL } from "../../core/social-links";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
+import { ConsentService } from "../../core/analytics/consent.service";
 
 @Component({
   selector: "app-public-shell",
@@ -36,6 +39,7 @@ import { INSTAGRAM_DM_URL } from "../../core/social-links";
     BasketBumpDirective,
     PwaBanners,
     BasketDrawer,
+    ConsentBanner,
   ],
   template: `
     <div class="dark-shell" data-testid="header-spacer">
@@ -44,7 +48,8 @@ import { INSTAGRAM_DM_URL } from "../../core/social-links";
     <app-pwa-banners part="offline" />
     <main><router-outlet /></main>
     <div class="footer-shell"><app-footer /></div>
-    <app-pwa-banners [quiet]="checkoutFlow()" />
+    <app-pwa-banners [quiet]="checkoutFlow() || consentOpen()" />
+    <app-consent-banner />
     @if (!checkoutFlow()) {
       <app-basket-drawer />
     }
@@ -132,6 +137,14 @@ import { INSTAGRAM_DM_URL } from "../../core/social-links";
       font-weight: 700;
       text-decoration: none;
     }
+    /* Above the analytics cookie banner while it is open. */
+    :host-context(body.consent-open) .floating-instagram,
+    :host-context(body.consent-open) .floating-basket {
+      bottom: calc(
+        max(18px, env(safe-area-inset-bottom)) +
+          var(--consent-banner-height, 0px)
+      );
+    }
     .floating-instagram:active {
       transform: scale(0.96);
     }
@@ -196,6 +209,8 @@ import { INSTAGRAM_DM_URL } from "../../core/social-links";
   `,
 })
 export class PublicShell {
+  private readonly analytics = inject(AnalyticsService);
+  private readonly consent = inject(ConsentService);
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
   readonly basket = inject(BasketService);
@@ -229,6 +244,12 @@ export class PublicShell {
   /** The floating basket is hidden on the basket page itself. */
   readonly basketPage = computed(() =>
     /^\/[a-z]{2}\/basket(\?|#|$)/.test(this.url()),
+  );
+  /** The analytics cookie banner is waiting for an answer. */
+  readonly consentOpen = computed(
+    () =>
+      this.analytics.configured() &&
+      (this.consent.choice() === null || this.consent.reopened()),
   );
   /** Basket, bank return and review pages: no install suggestion there. */
   readonly checkoutFlow = computed(() =>

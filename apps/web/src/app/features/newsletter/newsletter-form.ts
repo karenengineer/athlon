@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { API_BASE_URL } from "../../core/api/api-base-url";
 import { I18nService } from "../../core/i18n/i18n.service";
+import { AnalyticsService } from "../../core/analytics/analytics.service";
 import { newsletterCopy } from "./newsletter-copy";
 
 type FormState = "idle" | "sending" | "sent" | "error";
@@ -205,6 +206,7 @@ export class NewsletterForm {
   readonly i18n = inject(I18nService);
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
+  private readonly analytics = inject(AnalyticsService);
   readonly copy = computed(() => newsletterCopy[this.i18n.locale()]);
   readonly email = signal("");
   readonly consent = signal(false);
@@ -234,7 +236,10 @@ export class NewsletterForm {
         consent: true,
       })
       .subscribe({
-        next: () => this.state.set("sent"),
+        next: () => {
+          this.state.set("sent");
+          this.analytics.signUp("footer");
+        },
         error: () => this.state.set("error"),
       });
   }
