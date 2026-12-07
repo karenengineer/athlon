@@ -51,7 +51,13 @@ type AnalyticsWindow = Window & {
 export const PURCHASES_STORAGE_KEY = "athlon_analytics_purchases_v1";
 /** Longest we hold a bank redirect so the add_payment_info hit can leave. */
 export const LEAVE_TIMEOUT_MS = 800;
-const CURRENCY = "AMD";
+/**
+ * Google Analytics cannot report in Armenian dram (AMD is not a supported
+ * currency, so revenue sent as AMD would be dropped). Values are the exact
+ * AMD amounts, labelled USD to match the property's reporting currency:
+ * in GA4 reports, read "$29,000" as ֏29,000.
+ */
+const CURRENCY = "USD";
 
 function price(value: string | null | undefined): number | undefined {
   const number = Number(value);

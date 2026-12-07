@@ -206,7 +206,7 @@ describe("AnalyticsService", () => {
     analytics.viewItemList("catalog", [product(), product({ sku: "B" })]);
     analytics.selectItem("home", product());
     expect(events("view_item")[0]?.[2]).toEqual({
-      currency: "AMD",
+      currency: "USD",
       value: 29000,
       items: [
         {
@@ -268,7 +268,7 @@ describe("AnalyticsService", () => {
         "purchase",
         expect.objectContaining({
           transaction_id: "ATH-REF1",
-          currency: "AMD",
+          currency: "USD",
           value: 2500,
         }),
       ],
