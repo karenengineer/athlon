@@ -12,6 +12,7 @@ import { App } from "../../app";
 import { routes } from "../../app.routes";
 import { Category, Product } from "../api/catalog.models";
 import { Locale } from "../i18n/i18n.service";
+import { localProductDescription } from "./seo-content";
 import { homeContent } from "../../features/home/home-content";
 import { PublicShell } from "../../layout/public-shell/public-shell";
 
@@ -186,9 +187,13 @@ describe("Public page SEO navigation", () => {
       expect(noindex()).toBeUndefined();
       await visit(`/${locale}/product/whey`);
       flushProduct();
+      // Summary first, then the shown price, stock and delivery terms.
       expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(
-        product.shortDescription,
+        localProductDescription(product, locale as Locale),
       );
+      expect(
+        TestBed.inject(Meta).getTag('name="description"')?.content,
+      ).toMatch(new RegExp(`^${product.shortDescription}[.։] .*֏`));
       expect(TestBed.inject(Title).getTitle()).toContain(armenia);
       const schema = schemas().find((value) => value["@type"] === "Product");
       expect(schema.offers.shippingDetails).toEqual({
