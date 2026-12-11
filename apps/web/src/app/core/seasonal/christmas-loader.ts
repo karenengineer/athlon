@@ -24,6 +24,10 @@ export function loadChristmasDecorations(document: Document): void {
       snowMax: 260,
       snowDensity: 4500,
       snowSpeed: 1.35,
+      // Snow starts under the fixed header. A see-through layer covering
+      // the very top of the screen makes iPhone Safari (iOS 26) show the
+      // page through its top bar instead of matching the black header.
+      snowTop: "var(--header-height, 0px)",
     },
   });
   const script = document.createElement("script");

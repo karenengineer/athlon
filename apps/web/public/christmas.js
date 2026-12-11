@@ -19,6 +19,7 @@
     snowDensity: 11000,      // screen px² per flake: lower = more flakes
     snowSpeed: 1,            // fall speed multiplier: 1.5 = 50% faster
     snowColor: '#bcd6f0',    // pale blue reads on white AND dark backgrounds
+    snowTop: '0px',          // CSS length: snow starts this far down (e.g. below a fixed header)
     lights: true,
     lightsTarget: null,      // selector: hang lights under this element (e.g. 'header'); null = top of viewport
     hat: true,
@@ -85,7 +86,8 @@
     }
     function resize() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = innerWidth; h = innerHeight;
+      // The canvas's own box: it may start below a fixed header (snowTop).
+      w = c.clientWidth || innerWidth; h = c.clientHeight || innerHeight;
       c.width = w * dpr; c.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       var n = Math.min(CFG.snowMax, Math.round((w * h) / CFG.snowDensity));
@@ -109,12 +111,14 @@
       }
       raf = requestAnimationFrame(tick);
     }
-    function start() { if (on) return; on = true; c.style.display = ''; last = 0; raf = requestAnimationFrame(tick); }
+    function start() { if (on) return; on = true; c.style.display = ''; resize(); last = 0; raf = requestAnimationFrame(tick); }
     function stop() { on = false; cancelAnimationFrame(raf); c.style.display = 'none'; }
     function vis() { if (document.hidden) cancelAnimationFrame(raf); else if (on) { last = 0; raf = requestAnimationFrame(tick); } }
 
     resize();
     addEventListener('resize', resize);
+    var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { if (on) resize(); }) : null;
+    if (ro) { ro.observe(c); cleanups.push(function () { ro.disconnect(); }); }
     document.addEventListener('visibilitychange', vis);
     cleanups.push(function () { stop(); removeEventListener('resize', resize); document.removeEventListener('visibilitychange', vis); });
     startOn ? start() : stop();
@@ -177,7 +181,7 @@
     var z = CFG.zIndex;
     var wire = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='14'%3E%3Cpath d='M0 2Q22 16 44 2' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E";
     var css =
-      '.xmas-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:' + z + '}' +
+      '.xmas-snow{position:fixed;left:0;top:' + CFG.snowTop + ';width:100%;height:calc(100% - ' + CFG.snowTop + ');pointer-events:none;z-index:' + z + '}' +
       '.xmas-lights{position:fixed;top:0;left:0;right:0;height:30px;display:flex;pointer-events:none;z-index:' + z + ';background:url("' + wire + '") repeat-x 0 0}' +
       '.xmas-lights.is-attached{position:absolute;top:100%}' +
       '.xmas-bulb{flex:0 0 44px;position:relative}' +
