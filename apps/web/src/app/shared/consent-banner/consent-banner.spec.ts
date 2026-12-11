@@ -41,7 +41,7 @@ describe("ConsentBanner", () => {
     document.head
       .querySelectorAll(`meta[name="${GA4_META}"], script`)
       .forEach((node) => node.remove());
-    document.body.classList.remove("consent-open");
+    document.body.classList.remove("bottom-card-open");
   });
 
   it("stays hidden when analytics is not configured", () => {
@@ -58,14 +58,14 @@ describe("ConsentBanner", () => {
       "We use cookies to understand how the site is used.",
     );
     expect(el.querySelector("a")?.getAttribute("href")).toBe("/en/privacy");
-    expect(document.body.classList.contains("consent-open")).toBe(true);
+    expect(document.body.classList.contains("bottom-card-open")).toBe(true);
 
     el.querySelector<HTMLButtonElement>(
       '[data-testid="consent-accept"]',
     )!.click();
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="consent-banner"]')).toBeNull();
-    expect(document.body.classList.contains("consent-open")).toBe(false);
+    expect(document.body.classList.contains("bottom-card-open")).toBe(false);
     expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)!).choice).toBe(
       "granted",
     );
