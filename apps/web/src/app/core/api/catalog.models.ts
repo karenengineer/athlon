@@ -40,6 +40,8 @@ export interface Product {
   shortDescription: string | null;
   description?: string | null;
   price: string | null;
+  /** Old price shown crossed out (a discount); only set when above `price`. */
+  oldPrice?: string | null;
   currency: "AMD";
   availability: Availability;
   featured: boolean;

@@ -55,10 +55,11 @@
       <p class="description">{{ item.description || item.shortDescription }}</p>
       <div class="price">
         @if (item.price !== null) {
-        <strong
-          >{{ +item.price | currency: "AMD" : "symbol-narrow" : "1.0-0"
-          }}</strong
-        >
+        <app-price-tag
+          class="amount"
+          [price]="item.price"
+          [oldPrice]="item.oldPrice"
+        />
         } @else { <strong>{{ i18n.t("contactPrice") }}</strong> }
         <span>{{ availabilityLabel() }}</span>
       </div>

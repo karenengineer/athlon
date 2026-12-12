@@ -1,4 +1,3 @@
-import { CurrencyPipe } from "@angular/common";
 import { Component, computed, inject, input } from "@angular/core";
 import { ProductVideoPreview } from "./product-video-preview";
 import { RouterLink } from "@angular/router";
@@ -13,10 +12,11 @@ import { imageAlt } from "../../core/seo/image-alt";
 import { AnalyticsService } from "../../core/analytics/analytics.service";
 import { ProductListContext } from "../product-grid/product-list-context";
 
+import { PriceTag } from "../price-tag/price-tag";
 @Component({
   host: { "(click)": "trackSelect($event)" },
   selector: "app-product-card",
-  imports: [CurrencyPipe, RouterLink, ProductVideoPreview],
+  imports: [PriceTag, RouterLink, ProductVideoPreview],
   templateUrl: "./product-card.html",
   styleUrl: "./product-card.scss",
 })

@@ -225,6 +225,8 @@ export class ProductEditor implements AdminDirtyForm {
       categoryId: product.categoryId,
       brandId: product.brandId ?? "",
       price: product.price === null ? null : Number(product.price),
+      compareAtPrice:
+        product.compareAtPrice == null ? null : Number(product.compareAtPrice),
       availability: product.availability,
       featured: product.featured,
       isNew: product.isNew,

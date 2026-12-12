@@ -162,6 +162,8 @@ model Product {
   brandId           String?              @db.Uuid
   brand             Brand?               @relation(fields: [brandId], references: [id], onDelete: SetNull)
   price             Decimal?             @db.Decimal(12, 2)
+  /// Old price shown crossed out next to `price` (a discount). Checkout always charges `price`.
+  compareAtPrice    Decimal?             @db.Decimal(12, 2)
   currency          String               @default("AMD") @db.Char(3)
   availability      AvailabilityStatus   @default(ON_REQUEST)
   characteristics   Json                 @default("{}")

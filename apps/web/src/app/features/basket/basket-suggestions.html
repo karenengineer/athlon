@@ -20,9 +20,12 @@
           <small>{{ product.category.name }}</small>
           <strong>{{ product.name }}</strong>
           <span>
-            @if (product.price !== null) { {{ +product.price | currency:
-            product.currency : "symbol-narrow" : "1.0-0" }} } @else { {{
-            i18n.t("contactPrice") }} }
+            @if (product.price !== null) {
+            <app-price-tag
+              [price]="product.price"
+              [oldPrice]="product.oldPrice"
+            />
+            } @else { {{ i18n.t("contactPrice") }} }
           </span>
         </span>
       </a>

@@ -6,8 +6,11 @@
   </div>
   <p>{{ product.sku }} / {{ product.slug }}</p>
   <p>
-    {{ product.price === null ? i18n.translate('requestPrice') : product.price +
-    ' AMD' }} — {{ i18n.translate(product.availability) }}
+    @if (product.compareAtPrice && product.price !== null) {<s
+      >{{ product.compareAtPrice }} AMD</s
+    >
+    } {{ product.price === null ? i18n.translate('requestPrice') : product.price
+    + ' AMD' }} — {{ i18n.translate(product.availability) }}
   </p>
   @for (translation of product.translations; track translation.locale) {
   <article>

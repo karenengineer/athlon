@@ -32,10 +32,11 @@
           @if (resistance(product); as range) {
           <span class="band-range">{{ range }}</span>
           } @if (product.price !== null) {
-          <strong class="band-price"
-            >{{ +product.price! | currency: "AMD" : "symbol-narrow" : "1.0-0"
-            }}</strong
-          >
+          <app-price-tag
+            class="band-price"
+            [price]="product.price!"
+            [oldPrice]="product.oldPrice"
+          />
           }
         </span>
       </a>

@@ -1,4 +1,3 @@
-import { CurrencyPipe } from "@angular/common";
 import { Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Product } from "../../core/api/catalog.models";
@@ -34,9 +33,10 @@ export function pickBandSuggestions(items: Product[]): Product[] {
   return warmUp ? [choice, warmUp] : [choice];
 }
 
+import { PriceTag } from "../../shared/price-tag/price-tag";
 @Component({
   selector: "app-home-band-suggestions",
-  imports: [CurrencyPipe, RouterLink],
+  imports: [PriceTag, RouterLink],
   templateUrl: "./home-band-suggestions.html",
   styleUrl: "./home-band-suggestions.scss",
   host: {

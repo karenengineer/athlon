@@ -118,7 +118,12 @@
       <tr>
         <td>{{ name(item) }}</td>
         <td>{{ item.sku }}</td>
-        <td>{{ item.price ?? i18n.translate('requestPrice') }}</td>
+        <td>
+          @if (item.compareAtPrice) {<s class="old-price"
+            >{{ item.compareAtPrice }}</s
+          >
+          } {{ item.price ?? i18n.translate('requestPrice') }}
+        </td>
         <td>{{ i18n.translate(item.availability) }}</td>
         <td>{{ i18n.translate(item.published ? 'published' : 'draft') }}</td>
         <td class="actions">

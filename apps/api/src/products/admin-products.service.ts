@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Inject,
   Optional,
@@ -122,6 +123,7 @@ export class AdminProductsService {
   }
 
   async create(input: CreateProductDto): Promise<unknown> {
+    assertOldPriceAbovePrice(input.price ?? null, input.compareAtPrice ?? null);
     try {
       return adminProduct(
         await this.prisma.product.create({
@@ -131,6 +133,7 @@ export class AdminProductsService {
             categoryId: input.categoryId,
             ...(input.brandId !== undefined ? { brandId: input.brandId } : {}),
             price: input.price ?? null,
+            compareAtPrice: input.compareAtPrice ?? null,
             currency: "AMD",
             availability: input.availability,
             characteristics: input.characteristics as Prisma.InputJsonValue,
@@ -149,7 +152,23 @@ export class AdminProductsService {
   }
 
   async update(id: string, input: UpdateProductDto): Promise<unknown> {
-    await this.ensureExists(id);
+    const current = await this.prisma.product.findUnique({
+      where: { id },
+      select: { price: true, compareAtPrice: true },
+    });
+    if (!current) throw new NotFoundException("Product not found");
+    assertOldPriceAbovePrice(
+      input.price !== undefined
+        ? input.price
+        : current.price == null
+          ? null
+          : Number(current.price),
+      input.compareAtPrice !== undefined
+        ? input.compareAtPrice
+        : current.compareAtPrice == null
+          ? null
+          : Number(current.compareAtPrice),
+    );
     const { translations } = input;
     const data: Prisma.ProductUpdateInput = {
       ...(input.sku !== undefined ? { sku: input.sku } : {}),
@@ -163,6 +182,9 @@ export class AdminProductsService {
           : { brand: { disconnect: true } }
         : {}),
       ...(input.price !== undefined ? { price: input.price } : {}),
+      ...(input.compareAtPrice !== undefined
+        ? { compareAtPrice: input.compareAtPrice }
+        : {}),
       ...(input.availability !== undefined
         ? { availability: input.availability }
         : {}),
@@ -239,6 +261,19 @@ export class AdminProductsService {
       select: { id: true },
     });
     if (!product) throw new NotFoundException("Product not found");
+  }
+}
+
+/** A discount needs a selling price, and the old price must be higher. */
+function assertOldPriceAbovePrice(
+  price: number | null,
+  compareAtPrice: number | null,
+): void {
+  if (compareAtPrice === null) return;
+  if (price === null || compareAtPrice <= price) {
+    throw new BadRequestException(
+      "The old price must be higher than the price",
+    );
   }
 }
 

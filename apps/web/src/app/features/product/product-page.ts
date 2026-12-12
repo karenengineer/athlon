@@ -1,4 +1,4 @@
-import { CurrencyPipe, KeyValuePipe } from "@angular/common";
+import { KeyValuePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
   Component,
@@ -58,10 +58,11 @@ import {
   seoCopy,
 } from "../../core/seo/seo-content";
 
+import { PriceTag } from "../../shared/price-tag/price-tag";
 @Component({
   selector: "app-product-page",
   imports: [
-    CurrencyPipe,
+    PriceTag,
     KeyValuePipe,
     RouterLink,
     StatusPanel,

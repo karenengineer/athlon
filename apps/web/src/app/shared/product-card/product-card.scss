@@ -186,7 +186,8 @@ p.rating b {
   border-top: 1px solid #ececef;
 }
 
-.card-bottom strong {
+.card-bottom strong,
+.card-bottom .price {
   color: #101012;
   font-size: 1rem;
 }

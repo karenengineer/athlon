@@ -79,6 +79,28 @@
       [attr.aria-invalid]="form.controls.price.invalid"
       aria-describedby="product-errors"
     />
+    <label for="compareAtPrice">{{ i18n.translate('compareAtPrice') }}</label
+    ><input
+      id="compareAtPrice"
+      type="number"
+      min="0"
+      max="9999999999.99"
+      step="0.01"
+      formControlName="compareAtPrice"
+      [attr.aria-invalid]="
+        form.controls.compareAtPrice.invalid || form.hasError('compareAtPrice')
+      "
+      aria-describedby="compare-at-price-hint product-errors"
+      data-testid="compare-at-price"
+    />
+    <p id="compare-at-price-hint" class="field-hint">
+      {{ i18n.translate('compareAtPriceHint') }}
+    </p>
+    @if (form.hasError('compareAtPrice')) {
+    <p class="field-error" role="alert" data-testid="compare-at-price-error">
+      {{ i18n.translate('compareAtPriceError') }}
+    </p>
+    }
     <label for="availability">{{ i18n.translate('availability') }}</label
     ><select id="availability" formControlName="availability">
       @for (value of availabilities; track value) {

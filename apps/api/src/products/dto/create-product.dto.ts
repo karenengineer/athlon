@@ -12,6 +12,7 @@ import {
   IsUUID,
   Matches,
   MaxLength,
+  Max,
   Min,
   ValidateNested,
 } from "class-validator";
@@ -39,6 +40,13 @@ export class CreateProductDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   price?: number | null;
+
+  /** Old price, shown crossed out; must be higher than `price`. Null = no discount. */
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(9_999_999_999.99)
+  compareAtPrice?: number | null;
 
   @IsIn(["IN_STOCK", "OUT_OF_STOCK", "PREORDER", "ON_REQUEST"])
   availability!: "IN_STOCK" | "OUT_OF_STOCK" | "PREORDER" | "ON_REQUEST";

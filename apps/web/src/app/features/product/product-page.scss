@@ -122,12 +122,13 @@ h1 {
   border-block: 1px solid #e1e1e4;
 }
 
-.price strong {
+.price strong,
+.price .amount {
   color: #171719;
   font-size: 1.35rem;
 }
 
-.price span {
+.price > span {
   color: #5f5f65;
   font-size: 0.72rem;
   font-weight: 900;
