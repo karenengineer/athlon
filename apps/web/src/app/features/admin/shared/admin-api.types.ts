@@ -62,6 +62,8 @@ export interface AdminProductInput {
   categoryId: string;
   brandId?: string | null;
   price?: number | null;
+  /** Old price shown crossed out; must be above `price`. Null = no discount. */
+  compareAtPrice?: number | null;
   availability: AdminAvailability;
   characteristics: Record<string, unknown>;
   featured: boolean;
@@ -95,9 +97,11 @@ export interface AdminImage {
   primary: boolean;
   translations: { locale: AdminTranslationLocale; altText: string }[];
 }
-export interface AdminProduct extends Omit<AdminProductInput, "price"> {
+export interface AdminProduct
+  extends Omit<AdminProductInput, "price" | "compareAtPrice"> {
   id: string;
   price: string | null;
+  compareAtPrice?: string | null;
   currency: string;
   images: AdminImage[];
   previewVideo?: ProductPreviewVideo | null;

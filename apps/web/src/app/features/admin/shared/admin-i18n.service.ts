@@ -25,6 +25,10 @@ const copy = {
     no: "Ոչ",
     sku: "SKU",
     price: "Գին (AMD)",
+    compareAtPrice: "Հին գին՝ զեղչից առաջ (AMD)",
+    compareAtPriceHint:
+      "Լրացրեք զեղչի համար. կայքում կերևա ջնջված, իսկ Գինը՝ կարմիրով: Հաճախորդը վճարում է Գինը: Դատարկ՝ զեղչ չկա:",
+    compareAtPriceError: "Հին գինը պետք է մեծ լինի Գնից:",
     availability: "Առկայություն",
     IN_STOCK: "Առկա է",
     OUT_OF_STOCK: "Առկա չէ",
@@ -236,6 +240,10 @@ const copy = {
     no: "Нет",
     sku: "SKU",
     price: "Цена (AMD)",
+    compareAtPrice: "Старая цена до скидки (AMD)",
+    compareAtPriceHint:
+      "Заполните для скидки: на сайте она будет зачёркнута, а Цена — красным. Клиент платит Цену. Пусто — без скидки.",
+    compareAtPriceError: "Старая цена должна быть больше Цены.",
     availability: "Наличие",
     IN_STOCK: "В наличии",
     OUT_OF_STOCK: "Нет в наличии",
@@ -448,6 +456,10 @@ const copy = {
     no: "No",
     sku: "SKU",
     price: "Price (AMD)",
+    compareAtPrice: "Old price before discount (AMD)",
+    compareAtPriceHint:
+      "Fill in for a discount: the site shows it crossed out and the Price in red. Customers pay the Price. Empty = no discount.",
+    compareAtPriceError: "The old price must be higher than the Price.",
     availability: "Availability",
     IN_STOCK: "In stock",
     OUT_OF_STOCK: "Out of stock",

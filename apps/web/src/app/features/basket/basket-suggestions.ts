@@ -1,4 +1,4 @@
-import { CurrencyPipe, DOCUMENT } from "@angular/common";
+import { DOCUMENT } from "@angular/common";
 import { Component, computed, inject, input, output } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
@@ -35,9 +35,10 @@ function isCatalogSlug(value: unknown): value is string {
   return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 }
 
+import { PriceTag } from "../../shared/price-tag/price-tag";
 @Component({
   selector: "app-basket-suggestions",
-  imports: [CurrencyPipe, RouterLink],
+  imports: [PriceTag, RouterLink],
   templateUrl: "./basket-suggestions.html",
   styleUrl: "./basket-suggestions.scss",
   host: { "[class.compact]": "compact()" },

@@ -65,6 +65,8 @@ type Copy = {
   viewAll: string;
   details: string;
   contactPrice: string;
+  oldPrice: string;
+  newPrice: string;
   loading: string;
   emptyTitle: string;
   emptyText: string;
@@ -286,6 +288,8 @@ const copy: Record<Locale, Copy> = {
     viewAll: "Все товары",
     details: "Подробнее",
     contactPrice: "Уточнить цену",
+    oldPrice: "Старая цена",
+    newPrice: "Новая цена",
     loading: "Загружаем товары…",
     emptyTitle: "Товары скоро появятся",
     emptyText: "Каталог обновляется. Загляните немного позже.",
@@ -527,6 +531,8 @@ const copy: Record<Locale, Copy> = {
     viewAll: "Տեսնել բոլոր ապրանքները",
     details: "Մանրամասն",
     contactPrice: "Ճշտել գինը",
+    oldPrice: "Հին գին",
+    newPrice: "Նոր գին",
     loading: "Բեռնում ենք ապրանքները…",
     emptyTitle: "Ապրանքները շուտով կլինեն",
     emptyText: "Կատալոգը թարմացվում է։ Այցելեք մի փոքր ուշ։",
@@ -771,6 +777,8 @@ const copy: Record<Locale, Copy> = {
     viewAll: "See all products",
     details: "Details",
     contactPrice: "Ask for price",
+    oldPrice: "Old price",
+    newPrice: "New price",
     loading: "Loading products…",
     emptyTitle: "Products are coming soon",
     emptyText: "The catalog is being updated. Please check again later.",

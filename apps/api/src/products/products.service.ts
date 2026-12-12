@@ -283,6 +283,14 @@ export class ProductsService {
       shortDescription: translation?.shortDescription ?? null,
       ...(detailed ? { description: translation?.description ?? null } : {}),
       price: product.price === null ? null : String(product.price),
+      // Only a real discount: an old price above the current price.
+      oldPrice:
+        product.price !== null &&
+        product.compareAtPrice !== null &&
+        product.compareAtPrice !== undefined &&
+        Number(product.compareAtPrice) > Number(product.price)
+          ? String(product.compareAtPrice)
+          : null,
       currency: product.currency,
       availability: product.availability,
       featured: product.featured,

@@ -319,4 +319,29 @@ describe("public product search", () => {
       expect(prisma.productReview.groupBy).not.toHaveBeenCalled();
     });
   });
+
+  it.each([
+    ["25000", "29000", "29000"],
+    ["29000", "29000", null],
+    ["29000", "25000", null],
+    [null, "29000", null],
+    ["29000", null, null],
+  ])(
+    "shows old price only when above the price (price %s, old %s)",
+    async (price, compareAtPrice, oldPrice) => {
+      prisma.product.findFirst.mockResolvedValue({
+        ...product,
+        price,
+        compareAtPrice,
+        currency: "AMD",
+        brand: null,
+        video: null,
+      });
+      const result = (await service.detail("whey-blend", "en")) as {
+        price: string | null;
+        oldPrice: string | null;
+      };
+      expect(result.oldPrice).toBe(oldPrice);
+    },
+  );
 });

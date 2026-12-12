@@ -78,10 +78,11 @@
     <p>{{ product().shortDescription || product().category.name }}</p>
     <div class="card-bottom">
       @if (product().price !== null) {
-      <strong
-        >{{ +product().price! | currency: "AMD" : "symbol-narrow" : "1.0-0"
-        }}</strong
-      >
+      <app-price-tag
+        class="price"
+        [price]="product().price!"
+        [oldPrice]="product().oldPrice"
+      />
       } @else {
       <strong class="contact-price">{{ i18n.t("contactPrice") }}</strong>
       }

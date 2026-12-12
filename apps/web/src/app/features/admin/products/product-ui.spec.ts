@@ -217,6 +217,7 @@ describe("Product administration real routed DOM / HTTP", () => {
       categoryId: id,
       brandId: other,
       price: null,
+      compareAtPrice: null,
       availability: "PREORDER",
       characteristics: { weight: "2kg", nested: { safe: true } },
       featured: false,

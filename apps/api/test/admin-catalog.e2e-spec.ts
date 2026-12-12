@@ -809,6 +809,49 @@ describe("Admin catalog", () => {
     );
   });
 
+  it("saves an old price above the price and clears it with null", async () => {
+    prisma.product.update.mockResolvedValue({
+      ...fixtures.products.find((product) => product.id === "p1"),
+      video: null,
+    });
+    await request(app.getHttpServer())
+      .patch("/api/v1/admin/products/p1")
+      .set("Cookie", cookies())
+      .set("x-csrf-token", csrf)
+      .send({ price: 25000, compareAtPrice: 29000 })
+      .expect(200);
+    expect(prisma.product.update).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: { price: 25000, compareAtPrice: 29000 },
+      }),
+    );
+    await request(app.getHttpServer())
+      .patch("/api/v1/admin/products/p1")
+      .set("Cookie", cookies())
+      .set("x-csrf-token", csrf)
+      .send({ compareAtPrice: null })
+      .expect(200);
+    expect(prisma.product.update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: { compareAtPrice: null } }),
+    );
+  });
+
+  it.each([
+    [{ price: 29000, compareAtPrice: 29000 }],
+    [{ price: 29000, compareAtPrice: 25000 }],
+    [{ price: null, compareAtPrice: 25000 }],
+    [{ compareAtPrice: -1 }],
+  ])("rejects an old price that is not above the price: %j", async (body) => {
+    prisma.product.update.mockClear();
+    await request(app.getHttpServer())
+      .patch("/api/v1/admin/products/p1")
+      .set("Cookie", cookies())
+      .set("x-csrf-token", csrf)
+      .send(body)
+      .expect(400);
+    expect(prisma.product.update).not.toHaveBeenCalled();
+  });
+
   it.each(["products", "categories", "brands"])(
     "rejects duplicate %s translation locales on update",
     async (resource) => {
