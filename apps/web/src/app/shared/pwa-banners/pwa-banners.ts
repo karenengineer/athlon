@@ -10,13 +10,17 @@ import {
 } from "@angular/core";
 import { I18nService } from "../../core/i18n/i18n.service";
 import { PwaService } from "../../core/pwa/pwa.service";
+import { BottomCardDirective } from "../bottom-card/bottom-card.directive";
 
 /**
  * Offline notice, "new version" bar and the install suggestion for the
- * storefront. The install card stays out of the way during checkout.
+ * storefront. The install card stays out of the way during checkout, and
+ * neither floating card shows while another card (the cookie banner) is
+ * waiting for an answer: one card at a time.
  */
 @Component({
   selector: "app-pwa-banners",
+  imports: [BottomCardDirective],
   template: `
     @if (part() === "offline") {
       @if (!pwa.online()) {
@@ -24,8 +28,10 @@ import { PwaService } from "../../core/pwa/pwa.service";
           {{ i18n.t("pwaOffline") }}
         </p>
       }
+    } @else if (held()) {
+      <!-- Another card is open: wait for it. -->
     } @else if (pwa.updateReady()) {
-      <div class="update" role="status" data-testid="pwa-update">
+      <div appBottomCard class="update" role="status" data-testid="pwa-update">
         <span>{{ i18n.t("pwaUpdateAvailable") }}</span>
         <button type="button" (click)="pwa.reload()">
           {{ i18n.t("pwaReload") }}
@@ -33,6 +39,7 @@ import { PwaService } from "../../core/pwa/pwa.service";
       </div>
     } @else if (showInstall()) {
       <aside
+        appBottomCard
         class="install"
         data-testid="pwa-install"
         [attr.aria-label]="i18n.t('pwaInstallTitle')"
@@ -150,7 +157,7 @@ import { PwaService } from "../../core/pwa/pwa.service";
       z-index: 99;
       bottom: max(18px, env(safe-area-inset-bottom));
       left: max(16px, env(safe-area-inset-left));
-      right: calc(max(18px, env(safe-area-inset-right)) + 76px);
+      right: max(16px, env(safe-area-inset-right));
       max-width: 460px;
       display: flex;
       align-items: center;
@@ -329,6 +336,8 @@ export class PwaBanners {
   readonly part = input<"offline" | "floating">("floating");
   /** Hide the install card on pages where it would get in the way. */
   readonly quiet = input(false);
+  /** Another bottom card is open (the cookie banner): show no floating card yet. */
+  readonly held = input(false);
   readonly showInstall = computed(
     () => !this.quiet() && this.pwa.install() !== "none",
   );

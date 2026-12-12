@@ -48,7 +48,7 @@ import { ConsentService } from "../../core/analytics/consent.service";
     <app-pwa-banners part="offline" />
     <main><router-outlet /></main>
     <div class="footer-shell"><app-footer /></div>
-    <app-pwa-banners [quiet]="checkoutFlow() || consentOpen()" />
+    <app-pwa-banners [quiet]="checkoutFlow()" [held]="consentOpen()" />
     <app-consent-banner />
     @if (!checkoutFlow()) {
       <app-basket-drawer />
@@ -137,12 +137,12 @@ import { ConsentService } from "../../core/analytics/consent.service";
       font-weight: 700;
       text-decoration: none;
     }
-    /* Above the analytics cookie banner while it is open. */
-    :host-context(body.consent-open) .floating-instagram,
-    :host-context(body.consent-open) .floating-basket {
+    /* Above the open bottom card (cookie banner, install card or update
+       bar), never on top of it (see shared/bottom-card). */
+    :host-context(body.bottom-card-open) .floating-instagram,
+    :host-context(body.bottom-card-open) .floating-basket {
       bottom: calc(
-        max(18px, env(safe-area-inset-bottom)) +
-          var(--consent-banner-height, 0px)
+        max(18px, env(safe-area-inset-bottom)) + var(--bottom-card-height, 0px)
       );
     }
     .floating-instagram:active {
