@@ -4,6 +4,7 @@ import { Subject } from "rxjs";
 import {
   BeforeInstallPromptEvent,
   INSTALL_DISMISSED_KEY,
+  INSTALLED_KEY,
   iosBrowser,
   isIosHomeScreenCapable,
   PwaService,
@@ -48,6 +49,67 @@ describe("PwaService", () => {
     expect(Number(localStorage.getItem(INSTALL_DISMISSED_KEY))).toBeGreaterThan(
       0,
     );
+  });
+
+  it("remembers an accepted install and does not ask again", async () => {
+    const pwa = create();
+    const { event } = fakeInstallEvent("accepted");
+    window.dispatchEvent(event);
+    await pwa.promptInstall();
+    expect(pwa.install()).toBe("none");
+    expect(Number(localStorage.getItem(INSTALLED_KEY))).toBeGreaterThan(0);
+
+    TestBed.resetTestingModule();
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(iphoneSafari);
+    expect(create().install()).toBe("none");
+  });
+
+  it("remembers the appinstalled event", () => {
+    const pwa = create();
+    window.dispatchEvent(fakeInstallEvent("accepted").event);
+    window.dispatchEvent(new Event("appinstalled"));
+    expect(pwa.install()).toBe("none");
+    expect(localStorage.getItem(INSTALLED_KEY)).not.toBeNull();
+  });
+
+  it("stops the iPhone hint once the visitor says it was added", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(iphoneSafari);
+    const pwa = create();
+    expect(pwa.install()).toBe("ios");
+    pwa.markInstalled();
+    expect(pwa.install()).toBe("none");
+
+    TestBed.resetTestingModule();
+    expect(create().install()).toBe("none");
+  });
+
+  it("asks again a year after an install was remembered", () => {
+    localStorage.setItem(
+      INSTALLED_KEY,
+      String(Date.now() - 366 * 24 * 60 * 60 * 1000),
+    );
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(iphoneSafari);
+    expect(create().install()).toBe("ios");
+  });
+
+  it("hides the suggestion when the browser reports the app as installed", async () => {
+    const lookup = vi.fn().mockResolvedValue([{ platform: "webapp" }]);
+    Object.defineProperty(navigator, "getInstalledRelatedApps", {
+      value: lookup,
+      configurable: true,
+    });
+    try {
+      const pwa = create();
+      window.dispatchEvent(fakeInstallEvent("accepted").event);
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(lookup).toHaveBeenCalled();
+      expect(pwa.install()).toBe("none");
+      expect(localStorage.getItem(INSTALLED_KEY)).not.toBeNull();
+    } finally {
+      delete (navigator as { getInstalledRelatedApps?: unknown })
+        .getInstalledRelatedApps;
+    }
   });
 
   it("stays quiet for 30 days after a dismissal", () => {
