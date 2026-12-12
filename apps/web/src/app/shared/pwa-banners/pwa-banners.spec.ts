@@ -66,6 +66,29 @@ describe("PwaBanners", () => {
     expect(pwa.reload).toHaveBeenCalled();
   });
 
+  it("waits while another card (the cookie banner) is open, then shows one card", async () => {
+    pwa.updateReady.set(true);
+    pwa.install.set("prompt");
+    const fixture = TestBed.createComponent(PwaBanners);
+    fixture.componentRef.setInput("held", true);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector("[data-testid=pwa-update]")).toBeNull();
+    expect(el.querySelector("[data-testid=pwa-install]")).toBeNull();
+    expect(document.body.classList.contains("bottom-card-open")).toBe(false);
+
+    fixture.componentRef.setInput("held", false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(el.querySelector("[data-testid=pwa-update]")).not.toBeNull();
+    expect(el.querySelector("[data-testid=pwa-install]")).toBeNull();
+    // The floating buttons are lifted above the card, not drawn over it.
+    expect(document.body.classList.contains("bottom-card-open")).toBe(true);
+
+    fixture.destroy();
+    expect(document.body.classList.contains("bottom-card-open")).toBe(false);
+  });
+
   it("offers install where the browser supports it, and can be dismissed", () => {
     pwa.install.set("prompt");
     const { el } = render();

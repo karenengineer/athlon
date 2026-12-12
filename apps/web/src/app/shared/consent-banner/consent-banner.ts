@@ -1,32 +1,24 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  DOCUMENT,
-  effect,
-  ElementRef,
-  inject,
-  viewChild,
-} from "@angular/core";
+import { Component, computed, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AnalyticsService } from "../../core/analytics/analytics.service";
 import { ConsentService } from "../../core/analytics/consent.service";
 import { I18nService } from "../../core/i18n/i18n.service";
+import { BottomCardDirective } from "../bottom-card/bottom-card.directive";
 import { consentCopy } from "./consent-copy";
 
 /**
  * Analytics cookie banner. Shown only when an analytics ID is configured and
- * the visitor has not chosen yet (or reopened it from the footer). While it
- * is open, <body> gets `consent-open` and `--consent-banner-height`, so the
- * floating buttons move up and the page bottom stays reachable.
+ * the visitor has not chosen yet (or reopened it from the footer). It is the
+ * first card a visitor sees: other bottom cards wait until it is answered,
+ * and the floating buttons move up above it (see BottomCardDirective).
  */
 @Component({
   selector: "app-consent-banner",
-  imports: [RouterLink],
+  imports: [RouterLink, BottomCardDirective],
   template: `
     @if (visible()) {
       <section
-        #panel
+        appBottomCard
         class="consent"
         role="region"
         data-testid="consent-banner"
@@ -134,41 +126,10 @@ export class ConsentBanner {
   readonly i18n = inject(I18nService);
   readonly consent = inject(ConsentService);
   private readonly analytics = inject(AnalyticsService);
-  private readonly document = inject(DOCUMENT);
   readonly copy = computed(() => consentCopy[this.i18n.locale()]);
   readonly visible = computed(
     () =>
       this.analytics.configured() &&
       (this.consent.choice() === null || this.consent.reopened()),
   );
-  private readonly panel = viewChild<ElementRef<HTMLElement>>("panel");
-
-  constructor() {
-    let observer: ResizeObserver | undefined;
-    const body = this.document.body;
-    const root = this.document.documentElement;
-    const clear = () => {
-      observer?.disconnect();
-      observer = undefined;
-      body.classList.remove("consent-open");
-      root.style.removeProperty("--consent-banner-height");
-    };
-    effect(() => {
-      const panel = this.panel()?.nativeElement;
-      clear();
-      if (!panel) return;
-      const update = () =>
-        root.style.setProperty(
-          "--consent-banner-height",
-          `${Math.ceil(panel.getBoundingClientRect().height) + 12}px`,
-        );
-      update();
-      body.classList.add("consent-open");
-      if (typeof ResizeObserver !== "undefined") {
-        observer = new ResizeObserver(update);
-        observer.observe(panel);
-      }
-    });
-    inject(DestroyRef).onDestroy(clear);
-  }
 }
