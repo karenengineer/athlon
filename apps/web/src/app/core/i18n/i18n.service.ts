@@ -356,7 +356,7 @@ const copy: Record<Locale, Copy> = {
     pwaStepShareOther: "Откройте меню браузера и нажмите «Поделиться».",
     pwaStepAdd:
       "Прокрутите вниз, нажмите «На экран „Домой“», затем «Добавить».",
-    pwaGuideDone: "Понятно",
+    pwaGuideDone: "Я добавил(а)",
     pwaOffline:
       "Нет подключения к интернету. Корзина сохранена — подключитесь, чтобы оформить заказ.",
     pwaUpdateAvailable: "Доступна новая версия сайта.",
@@ -598,7 +598,7 @@ const copy: Record<Locale, Copy> = {
     pwaStepShareOther: "Բացեք բրաուզերի ընտրացանկը և սեղմեք «Share» (Կիսվել)։",
     pwaStepAdd:
       "Թերթեք ներքև, սեղմեք «Add to Home Screen» (Ավելացնել գլխավոր էկրանին), ապա՝ «Add»։",
-    pwaGuideDone: "Հասկանալի է",
+    pwaGuideDone: "Ավելացրի",
     pwaOffline:
       "Ինտերնետ կապ չկա։ Զամբյուղը պահպանված է․ միացեք՝ պատվերը ձևակերպելու համար։",
     pwaUpdateAvailable: "Կայքի նոր տարբերակը հասանելի է։",
@@ -840,7 +840,7 @@ const copy: Record<Locale, Copy> = {
       "Tap Share at the bottom of the screen. On iOS 26, tap ••• first.",
     pwaStepShareOther: "Open the browser menu and tap Share.",
     pwaStepAdd: "Scroll down, tap “Add to Home Screen”, then “Add”.",
-    pwaGuideDone: "Got it",
+    pwaGuideDone: "I've added it",
     pwaOffline:
       "You're offline. Your basket is saved — reconnect to place your order.",
     pwaUpdateAvailable: "A new version of the site is available.",

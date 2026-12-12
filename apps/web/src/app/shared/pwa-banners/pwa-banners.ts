@@ -130,7 +130,7 @@ import { BottomCardDirective } from "../bottom-card/bottom-card.directive";
           type="button"
           class="primary done"
           data-testid="pwa-guide-done"
-          (click)="closeGuide()"
+          (click)="addedToHomeScreen()"
         >
           {{ i18n.t("pwaGuideDone") }}
         </button>
@@ -362,6 +362,12 @@ export class PwaBanners {
     queueMicrotask(() =>
       setTimeout(() => this.guideDone()?.nativeElement.focus()),
     );
+  }
+
+  /** iPhone can't report it, so the visitor tells us: don't ask again. */
+  addedToHomeScreen(): void {
+    this.closeGuide();
+    this.pwa.markInstalled();
   }
 
   @HostListener("document:keydown.escape")

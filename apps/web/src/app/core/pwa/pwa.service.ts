@@ -11,6 +11,10 @@ import { SwUpdate, VersionEvent } from "@angular/service-worker";
 /** How long a dismissed install suggestion stays hidden. */
 export const INSTALL_DISMISS_MS = 30 * 24 * 60 * 60 * 1000;
 export const INSTALL_DISMISSED_KEY = "athlon_pwa_install_dismissed_v1";
+/** Set once the app is known (or said) to be on the home screen / installed. */
+export const INSTALLED_KEY = "athlon_pwa_installed_v1";
+/** How long "installed" silences the suggestion (it may get removed later). */
+export const INSTALLED_MS = 365 * 24 * 60 * 60 * 1000;
 
 /** Chrome/Edge/Android event; not in the DOM typings. */
 export interface BeforeInstallPromptEvent extends Event {
@@ -77,7 +81,15 @@ export class PwaService {
     listen(window, "online", () => this.online.set(true));
     listen(window, "offline", () => this.online.set(false));
 
-    if (!this.standalone() && !this.dismissedRecently()) {
+    // Opened as the installed app: remember it for this browser's storage
+    // (shared with the browser tab on Android and desktop; iPhone keeps the
+    // home-screen app's storage separate, so there the visitor tells us).
+    if (this.standalone()) this.markInstalled();
+    if (
+      !this.standalone() &&
+      !this.recently(INSTALL_DISMISSED_KEY, INSTALL_DISMISS_MS) &&
+      !this.recently(INSTALLED_KEY, INSTALLED_MS)
+    ) {
       listen(window, "beforeinstallprompt", (event) => {
         // Keep the browser's mini-infobar quiet; we offer our own button.
         event.preventDefault();
@@ -88,11 +100,9 @@ export class PwaService {
         this.iosBrowser.set(iosBrowser(window.navigator.userAgent));
         this.install.set("ios");
       }
+      void this.checkInstalledRelatedApps(window.navigator);
     }
-    listen(window, "appinstalled", () => {
-      this.installEvent = null;
-      this.install.set("none");
-    });
+    listen(window, "appinstalled", () => this.markInstalled());
 
     const updates = this.updates;
     if (updates?.isEnabled) {
@@ -119,12 +129,23 @@ export class PwaService {
     this.install.set("none");
     await event.prompt();
     const choice = await event.userChoice.catch(() => null);
-    if (choice?.outcome === "dismissed") this.rememberDismissal();
+    if (choice?.outcome === "dismissed") this.remember(INSTALL_DISMISSED_KEY);
+    if (choice?.outcome === "accepted") this.markInstalled();
+  }
+
+  /**
+   * The app is installed, or the visitor says they added it (iPhone has no
+   * install event): hide the suggestion and don't ask again for a year.
+   */
+  markInstalled(): void {
+    this.installEvent = null;
+    this.install.set("none");
+    this.remember(INSTALLED_KEY);
   }
 
   dismissInstall(): void {
     this.install.set("none");
-    this.rememberDismissal();
+    this.remember(INSTALL_DISMISSED_KEY);
   }
 
   reload(): void {
@@ -142,23 +163,39 @@ export class PwaService {
     );
   }
 
-  private dismissedRecently(): boolean {
+  /**
+   * Chrome on Android (and desktop, where supported) can say whether this
+   * site is installed, via the manifest's related_applications entry.
+   */
+  private async checkInstalledRelatedApps(navigator: Navigator): Promise<void> {
+    const lookup = (
+      navigator as Navigator & {
+        getInstalledRelatedApps?: () => Promise<unknown[]>;
+      }
+    ).getInstalledRelatedApps;
+    if (typeof lookup !== "function") return;
+    try {
+      const apps = await lookup.call(navigator);
+      if (apps.length > 0) this.markInstalled();
+    } catch {
+      // Not allowed here (e.g. an iframe): keep the suggestion.
+    }
+  }
+
+  private recently(key: string, ms: number): boolean {
     try {
       const value = Number(
-        this.document.defaultView?.localStorage.getItem(INSTALL_DISMISSED_KEY),
+        this.document.defaultView?.localStorage.getItem(key),
       );
-      return Number.isFinite(value) && Date.now() - value < INSTALL_DISMISS_MS;
+      return Number.isFinite(value) && value > 0 && Date.now() - value < ms;
     } catch {
       return false;
     }
   }
 
-  private rememberDismissal(): void {
+  private remember(key: string): void {
     try {
-      this.document.defaultView?.localStorage.setItem(
-        INSTALL_DISMISSED_KEY,
-        String(Date.now()),
-      );
+      this.document.defaultView?.localStorage.setItem(key, String(Date.now()));
     } catch {
       // Private mode or blocked storage: the suggestion just comes back later.
     }

@@ -12,6 +12,7 @@ describe("PwaBanners", () => {
     updateReady: signal(false),
     promptInstall: vi.fn(),
     dismissInstall: vi.fn(),
+    markInstalled: vi.fn(),
     reload: vi.fn(),
   };
 
@@ -139,10 +140,15 @@ describe("PwaBanners", () => {
       expect(guide.classList.contains("top")).toBe(sheetAtTop);
       expect(el.querySelector(".guide-arrow") !== null).toBe(arrow);
 
-      (el.querySelector("[data-testid=pwa-guide-done]") as HTMLElement).click();
+      const done = el.querySelector(
+        "[data-testid=pwa-guide-done]",
+      ) as HTMLElement;
+      expect(done.textContent?.trim()).toBe("I've added it");
+      done.click();
       fixture.detectChanges();
       expect(el.querySelector("[data-testid=pwa-ios-guide]")).toBeNull();
-      // Closing the guide does not dismiss the install card itself.
+      // "I've added it" remembers the home-screen icon: no more asking.
+      expect(pwa.markInstalled).toHaveBeenCalledTimes(1);
       expect(pwa.dismissInstall).not.toHaveBeenCalled();
     },
   );
