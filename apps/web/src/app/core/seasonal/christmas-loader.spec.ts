@@ -36,6 +36,7 @@ describe("loadChristmasDecorations", () => {
       snowMax: 260,
       snowDensity: 4500,
       snowSpeed: 1.35,
+      snowTop: "var(--header-height, 0px)",
     });
   });
 
