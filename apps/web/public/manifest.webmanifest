@@ -12,6 +12,12 @@
   "theme_color": "#080809",
   "background_color": "#080809",
   "categories": ["shopping", "health", "sports"],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://athlon.am/manifest.webmanifest"
+    }
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",
