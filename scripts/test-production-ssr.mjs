@@ -43,6 +43,11 @@ const seoCopy = {
       "Product details, price and availability at ATHLON, an online sports-nutrition shop in Armenia.",
   },
 };
+const productSnippet = {
+  hy: "Գինը՝ ֏15,000, առկա է։ Անվճար առաքում ողջ Հայաստանում, առցանց վճարում բանկային քարտով։",
+  ru: "Цена: ֏15,000, в наличии. Бесплатная доставка по всей Армении, онлайн-оплата банковской картой.",
+  en: "Price: ֏15,000, in stock. Free delivery throughout Armenia, online card payment.",
+};
 const categoryCopy = {
   hy: {
     root: "Տեղական SSR սպորտային սնունդ",
@@ -679,7 +684,9 @@ async function main() {
           metadata(
             parsed.window.document,
             `${names[locale]} — ${seoCopy[locale].armenia} | ATHLON`,
-            seoCopy[locale].productDescription,
+            // Generic summary (the fixture has none), then the shown price,
+            // stock and the store's delivery and payment terms.
+            `${seoCopy[locale].productDescription} ${productSnippet[locale]}`,
           );
           discovery(parsed.window.document, `/${locale}/product/ssr-fixture`);
           const schema = structuredData(parsed.window.document);

@@ -1,3 +1,4 @@
+import { formatCurrency } from "@angular/common";
 import { Product, ProductReviews } from "../api/catalog.models";
 import { businessDetails } from "../business-details";
 import { Locale } from "../i18n/i18n.service";
@@ -40,15 +41,73 @@ export const seoCopy = {
   },
 } as const;
 
+/** Search-snippet facts after the product summary, per locale. */
+const productSnippet = {
+  hy: {
+    end: "։",
+    price: (price: string, inStock: boolean) =>
+      `Գինը՝ ${price}${inStock ? ", առկա է" : ""}։`,
+    terms: "Անվճար առաքում ողջ Հայաստանում, առցանց վճարում բանկային քարտով։",
+  },
+  ru: {
+    end: ".",
+    price: (price: string, inStock: boolean) =>
+      `Цена: ${price}${inStock ? ", в наличии" : ""}.`,
+    terms:
+      "Бесплатная доставка по всей Армении, онлайн-оплата банковской картой.",
+  },
+  en: {
+    end: ".",
+    price: (price: string, inStock: boolean) =>
+      `Price: ${price}${inStock ? ", in stock" : ""}.`,
+    terms: "Free delivery throughout Armenia, online card payment.",
+  },
+} as const;
+
+/** Longest product summary kept before the price and delivery facts. */
+const SUMMARY_LIMIT = 100;
+
+function shortSummary(text: string, end: string): string {
+  let summary = text.replace(/\s+/g, " ").trim();
+  if (summary.length > SUMMARY_LIMIT) {
+    const cut = summary.slice(0, SUMMARY_LIMIT - 1);
+    summary = `${cut.slice(0, cut.lastIndexOf(" ") > 50 ? cut.lastIndexOf(" ") : cut.length).replace(/[\s,;:—–-]+$/, "")}…`;
+  }
+  return /[.!?։…]$/.test(summary) ? summary : `${summary}${end}`;
+}
+
+/**
+ * Meta description for a product page: its summary, then the price shown on
+ * the page (as the product card formats it), stock when in stock, and the
+ * store's delivery and payment terms. Only facts the page itself shows.
+ */
 export function localProductDescription(
   product: Product,
   locale: Locale,
 ): string {
-  return (
-    product.shortDescription?.trim() ||
-    product.description?.trim() ||
-    seoCopy[locale].productDescription
-  );
+  const copy = productSnippet[locale];
+  const summary =
+    product.shortDescription?.trim() || product.description?.trim();
+  const parts = [
+    summary
+      ? shortSummary(summary, copy.end)
+      : seoCopy[locale].productDescription,
+  ];
+  const amount = Number(product.price);
+  if (
+    product.price !== null &&
+    product.price !== "" &&
+    Number.isFinite(amount)
+  ) {
+    parts.push(
+      copy.price(
+        formatCurrency(amount, "en-US", "֏", "AMD", "1.0-0"),
+        product.availability === "IN_STOCK",
+      ),
+    );
+  }
+  parts.push(copy.terms);
+  return parts.join(" ");
 }
 
 export function storeSchema(locale: Locale): Record<string, unknown> {
