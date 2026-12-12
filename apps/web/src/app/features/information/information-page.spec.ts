@@ -311,7 +311,9 @@ describe("Localized information pages", () => {
         items: [],
         meta: { page: 1, pageSize: 5, total: 0, totalPages: 0 },
       });
-    expect(meta.getTag('name="description"')?.content).toBe("Fixture");
+    expect(meta.getTag('name="description"')?.content).toBe(
+      "Fixture. Price: ֏1,000, in stock. Free delivery throughout Armenia, online card payment.",
+    );
     expect(TestBed.inject(Title).getTitle()).toBe(
       "Fixture product — Armenia | ATHLON",
     );

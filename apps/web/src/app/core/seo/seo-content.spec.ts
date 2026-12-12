@@ -1,5 +1,5 @@
 import { Product, ProductReviews } from "../api/catalog.models";
-import { productSchema } from "./seo-content";
+import { localProductDescription, productSchema } from "./seo-content";
 
 const product = {
   id: "p1",
@@ -63,5 +63,60 @@ describe("productSchema ratings", () => {
       expect(schema["aggregateRating"]).toBeUndefined();
       expect(schema["review"]).toBeUndefined();
     }
+  });
+});
+
+describe("localProductDescription", () => {
+  it("adds the shown price, stock and delivery terms in each locale", () => {
+    expect(localProductDescription(product, "hy")).toBe(
+      "Whey protein։ Գինը՝ ֏29,000, առկա է։ Անվճար առաքում ողջ Հայաստանում, առցանց վճարում բանկային քարտով։",
+    );
+    expect(localProductDescription(product, "ru")).toBe(
+      "Whey protein. Цена: ֏29,000, в наличии. Бесплатная доставка по всей Армении, онлайн-оплата банковской картой.",
+    );
+    expect(localProductDescription(product, "en")).toBe(
+      "Whey protein. Price: ֏29,000, in stock. Free delivery throughout Armenia, online card payment.",
+    );
+  });
+
+  it("states only what is true for products that are not in stock", () => {
+    const preorder = { ...product, availability: "PREORDER" } as Product;
+    expect(localProductDescription(preorder, "en")).toBe(
+      "Whey protein. Price: ֏29,000. Free delivery throughout Armenia, online card payment.",
+    );
+    const noPrice = { ...product, price: null } as unknown as Product;
+    expect(localProductDescription(noPrice, "en")).toBe(
+      "Whey protein. Free delivery throughout Armenia, online card payment.",
+    );
+  });
+
+  it("ends the summary as a sentence and keeps long summaries short", () => {
+    expect(
+      localProductDescription(
+        {
+          ...product,
+          shortDescription: "  Whey protein with 24 g  ",
+        } as Product,
+        "en",
+      ),
+    ).toMatch(/^Whey protein with 24 g\. Price:/);
+    const long = "Micronized creatine monohydrate for strength. ".repeat(6);
+    const description = localProductDescription(
+      { ...product, shortDescription: long } as Product,
+      "en",
+    );
+    expect(description.split(" Price:")[0]!.length).toBeLessThanOrEqual(101);
+    expect(description).toMatch(/…/);
+  });
+
+  it("falls back to the generic text when the product has no summary", () => {
+    const bare = {
+      ...product,
+      shortDescription: null,
+      description: null,
+    } as Product;
+    expect(localProductDescription(bare, "en")).toBe(
+      "Product details, price and availability at ATHLON, an online sports-nutrition shop in Armenia. Price: ֏29,000, in stock. Free delivery throughout Armenia, online card payment.",
+    );
   });
 });
