@@ -1,8 +1,16 @@
-import { Component, effect, inject, input, untracked } from "@angular/core";
+import {
+  afterNextRender,
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  untracked,
+} from "@angular/core";
 import { AnalyticsService } from "../../core/analytics/analytics.service";
 import { Product } from "../../core/api/catalog.models";
 import { ProductCard } from "../product-card/product-card";
-import { RevealOnScroll } from "../reveal/reveal-on-scroll";
+import { RevealCoordinator, RevealOnScroll } from "../reveal/reveal-on-scroll";
 import { ProductListContext } from "./product-list-context";
 
 @Component({
@@ -13,7 +21,7 @@ import { ProductListContext } from "./product-list-context";
     <div class="product-grid" [class.has-insert]="insertAfterFirstRow()">
       @for (product of products(); track product.id; let index = $index) {
         <app-product-card
-          appRevealOnScroll
+          [appRevealOnScroll]="!(revealInitialBatch() && index < 8)"
           [product]="product"
           [eager]="eagerFirstRow() && index < 4"
         />
@@ -80,6 +88,8 @@ export class ProductGrid {
   readonly listName = input("");
   private readonly listContext = inject(ProductListContext);
   private readonly analytics = inject(AnalyticsService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly reveal = inject(RevealCoordinator);
   private lastListed = "";
 
   constructor() {
@@ -92,10 +102,22 @@ export class ProductGrid {
       this.lastListed = key;
       untracked(() => this.analytics.viewItemList(name, products));
     });
+
+    afterNextRender(() => {
+      if (!this.revealInitialBatch() || !this.reveal.enabled) return;
+      const initialCards = Array.from(
+        this.host.nativeElement.querySelectorAll<HTMLElement>(
+          ".product-grid > app-product-card",
+        ),
+      ).slice(0, 8);
+      this.reveal.revealBatch(initialCards);
+    });
   }
 
   readonly products = input.required<Product[]>();
   readonly eagerFirstRow = input(false);
+  /** Animates the initial two product rows together when explicitly enabled. */
+  readonly revealInitialBatch = input(false);
   /** Places projected content after the first row of cards at every breakpoint. */
   readonly insertAfterFirstRow = input(false);
 }

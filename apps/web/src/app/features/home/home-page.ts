@@ -8,7 +8,7 @@ import {
   Subscription,
   timeout,
 } from "rxjs";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { CatalogApiService } from "../../core/api/catalog-api.service";
 import { Product } from "../../core/api/catalog.models";
 import { I18nService } from "../../core/i18n/i18n.service";
@@ -54,6 +54,10 @@ export class HomePage {
     })),
   }));
   readonly instagramUrl = INSTAGRAM_PROFILE_URL;
+  /** Only animate after a user navigates to Home; keep direct/SSR loads visible. */
+  readonly animateInitialRows = Boolean(
+    inject(Router).currentNavigation()?.previousNavigation,
+  );
   readonly communityPhotos = [
     {
       src: "/community/trec-creatine.webp",

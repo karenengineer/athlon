@@ -76,6 +76,7 @@
         listName="home"
         [products]="showcaseProducts()"
         [eagerFirstRow]="true"
+        [revealInitialBatch]="animateInitialRows && !showingAccessories()"
         [insertAfterFirstRow]="showcaseBands().length > 0"
       >
         @if (showcaseBands().length) {
