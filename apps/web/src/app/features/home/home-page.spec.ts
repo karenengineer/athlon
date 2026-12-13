@@ -10,6 +10,7 @@ import {
   ActivatedRoute,
   convertToParamMap,
   provideRouter,
+  Router,
 } from "@angular/router";
 import { BehaviorSubject } from "rxjs";
 import { Product } from "../../core/api/catalog.models";
@@ -103,6 +104,31 @@ describe("HomePage", () => {
         !request.params.has("brand"),
     );
   }
+
+  it("opts into the initial two-row reveal only after client route navigation", () => {
+    const router = TestBed.inject(Router);
+    let navigation: unknown = { previousNavigation: {} };
+    Object.defineProperty(router, "currentNavigation", {
+      configurable: true,
+      value: () => navigation,
+    });
+    const navigatedHome = TestBed.createComponent(HomePage);
+    expect(navigatedHome.componentInstance.animateInitialRows).toBe(true);
+    navigatedHome.destroy();
+    http
+      .match(() => true)
+      .filter((request) => !request.cancelled)
+      .forEach((request) => request.flush({ items: [] }));
+
+    navigation = null;
+    const directHome = TestBed.createComponent(HomePage);
+    expect(directHome.componentInstance.animateInitialRows).toBe(false);
+    directHome.destroy();
+    http
+      .match(() => true)
+      .filter((request) => !request.cancelled)
+      .forEach((request) => request.flush({ items: [] }));
+  });
 
   function preferredProducts(brand: string, locale = "en") {
     return http.expectOne(

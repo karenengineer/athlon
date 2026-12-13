@@ -34,7 +34,11 @@ class FakeObserver {
   imports: [RevealOnScroll],
   template: `
     @for (card of cards(); track card) {
-      <div appRevealOnScroll class="card" [attr.data-card]="card"></div>
+      <div
+        [appRevealOnScroll]="true"
+        class="card"
+        [attr.data-card]="card"
+      ></div>
     }
   `,
 })
@@ -117,6 +121,28 @@ describe("RevealOnScroll", () => {
     expect(all[0].style.transitionDelay).toBe("");
   });
 
+  it("reveals a staged initial batch together without waiting for viewport entry", () => {
+    const coordinator = TestBed.inject(RevealCoordinator);
+    const all = Array.from({ length: 8 }, (_, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.setAttribute("data-card", String(index));
+      document.body.append(card);
+      return card;
+    });
+
+    coordinator.revealBatch([...all].reverse());
+
+    all.forEach((card, index) => {
+      expect(card.classList.contains("reveal-pending")).toBe(false);
+      expect(card.classList.contains("reveal-in")).toBe(true);
+      expect(card.style.transitionDelay).toBe(
+        `${Math.min(index * REVEAL_STAGGER_MS, REVEAL_MAX_DELAY_MS)}ms`,
+      );
+    });
+    all.forEach((card) => card.remove());
+  });
+
   it("animates new cards after the first paint even when on screen", async () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -147,6 +173,9 @@ describe("RevealOnScroll", () => {
         card.classList.contains("reveal-pending"),
       ),
     ).toBe(false);
+    const card = document.createElement("div");
+    TestBed.inject(RevealCoordinator).revealBatch([card]);
+    expect(card.classList.contains("reveal-in")).toBe(false);
   });
 
   it("stops watching cards that are removed", async () => {

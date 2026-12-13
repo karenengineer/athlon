@@ -5,6 +5,7 @@ import {
   Directive,
   ElementRef,
   inject,
+  input,
   Injectable,
   PLATFORM_ID,
 } from "@angular/core";
@@ -62,24 +63,46 @@ export class RevealCoordinator {
   private reveal(entries: IntersectionObserverEntry[]): void {
     const arriving = entries
       .filter((entry) => entry.isIntersecting)
-      .map((entry) => entry.target as HTMLElement)
-      .sort((a, b) => {
-        const ra = a.getBoundingClientRect();
-        const rb = b.getBoundingClientRect();
-        return Math.round(ra.top - rb.top) || ra.left - rb.left;
-      });
+      .map((entry) => entry.target as HTMLElement);
+    this.animate(arriving);
+  }
+
+  /** Reveals a known initial group together, without waiting for viewport entry. */
+  revealBatch(elements: HTMLElement[]): void {
+    if (!this.enabled || !elements.length) return;
+
+    const arriving = [...elements];
+    arriving.forEach((element) => element.classList.add("reveal-pending"));
+    // animate() measures card positions before revealing them, committing the
+    // pending styles while also sorting the batch into visual reading order.
+    this.animate(arriving);
+  }
+
+  private animate(arriving: HTMLElement[]): void {
+    arriving.sort((a, b) => {
+      const ra = a.getBoundingClientRect();
+      const rb = b.getBoundingClientRect();
+      return Math.round(ra.top - rb.top) || ra.left - rb.left;
+    });
     arriving.forEach((element, index) => {
       this.observer?.unobserve(element);
       const delay = Math.min(index * REVEAL_STAGGER_MS, REVEAL_MAX_DELAY_MS);
       element.style.transitionDelay = `${delay}ms`;
       element.classList.add("reveal-in");
       element.classList.remove("reveal-pending");
+      let completed = false;
       const done = () => {
+        if (completed) return;
+        completed = true;
+        element.removeEventListener("transitionend", onTransitionEnd);
         // Hand the card back to its own hover/press styles.
         element.classList.remove("reveal-in");
         element.style.removeProperty("transition-delay");
       };
-      element.addEventListener("transitionend", done, { once: true });
+      const onTransitionEnd = (event: TransitionEvent) => {
+        if (event.target === element) done();
+      };
+      element.addEventListener("transitionend", onTransitionEnd);
       // Fallback if the transition never fires (background tab, etc.).
       this.document.defaultView?.setTimeout(done, delay + 900);
     });
@@ -98,12 +121,14 @@ export class RevealCoordinator {
  */
 @Directive({ selector: "[appRevealOnScroll]" })
 export class RevealOnScroll {
+  readonly appRevealOnScroll = input(true);
+
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const coordinator = inject(RevealCoordinator);
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      if (!coordinator.enabled) return;
+      if (!this.appRevealOnScroll() || !coordinator.enabled) return;
       const stop = coordinator.track(element);
       destroyRef.onDestroy(stop);
     });
