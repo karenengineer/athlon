@@ -102,8 +102,8 @@ const copy: Record<Locale, DeliveryCopy> = {
               ><span class="sr-only"> – </span> {{ route.to }}</span
             >
             <span class="time"
-              ><strong>{{ route.days }}</strong>
-              <span class="unit">{{ route.unit }}</span></span
+              ><strong>{{ route.days }}</strong
+              >{{ " " }}<span class="unit">{{ route.unit }}</span></span
             >
           </li>
         }
@@ -179,10 +179,7 @@ const copy: Record<Locale, DeliveryCopy> = {
       font-weight: 600;
     }
     .time {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0 6px;
+      display: block;
     }
     strong {
       color: #fff;
@@ -215,8 +212,8 @@ const copy: Record<Locale, DeliveryCopy> = {
       li {
         flex: 1 1 140px;
       }
-      .time {
-        flex-direction: column;
+      strong {
+        display: block;
       }
     }
   `,
