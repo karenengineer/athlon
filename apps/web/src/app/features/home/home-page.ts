@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { CatalogApiService } from "../../core/api/catalog-api.service";
 import { Product } from "../../core/api/catalog.models";
 import { I18nService } from "../../core/i18n/i18n.service";
+import { DeliveryBanner } from "./delivery-banner";
 import { INSTAGRAM_PROFILE_URL } from "../../core/social-links";
 import { ProductGrid } from "../../shared/product-grid/product-grid";
 import { StatusPanel } from "../../shared/status-panel/status-panel";
@@ -39,7 +40,13 @@ type ShowcaseCategory = "sports-nutrition" | "accessories";
 
 @Component({
   selector: "app-home-page",
-  imports: [RouterLink, ProductGrid, StatusPanel, HomeBandSuggestions],
+  imports: [
+    DeliveryBanner,
+    RouterLink,
+    ProductGrid,
+    StatusPanel,
+    HomeBandSuggestions,
+  ],
   templateUrl: "./home-page.html",
   styleUrl: "./home-page.scss",
 })
