@@ -60,6 +60,26 @@ function renderProductionCompose(environment = {}) {
 }
 
 test(
+  "production Compose passes an optional Meta Pixel ID only to the web runtime",
+  composeOptions,
+  () => {
+    for (const [environment, expected] of [
+      [{}, ""],
+      [{ META_PIXEL_ID: "" }, ""],
+      [{ META_PIXEL_ID: "123456789012345" }, "123456789012345"],
+    ]) {
+      const services = renderProductionCompose(environment);
+      assert.equal(services.web.environment.META_PIXEL_ID, expected);
+      for (const [name, service] of Object.entries(services)) {
+        if (name !== "web") {
+          assert.equal(service.environment?.META_PIXEL_ID, undefined, name);
+        }
+      }
+    }
+  },
+);
+
+test(
   "production Compose keeps sandbox disabled when optional settings are absent",
   composeOptions,
   () => {

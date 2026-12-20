@@ -102,6 +102,7 @@ services:
       # Analytics: public IDs, not secrets. GA4 defaults to ATHLON's property;
       # set GA4_MEASUREMENT_ID to another ID in .env to override it.
       GA4_MEASUREMENT_ID: ${GA4_MEASUREMENT_ID:-G-GCMSW8SS42}
+      META_PIXEL_ID: ${META_PIXEL_ID:-}
       CLARITY_PROJECT_ID: ${CLARITY_PROJECT_ID:-}
     healthcheck:
       test:

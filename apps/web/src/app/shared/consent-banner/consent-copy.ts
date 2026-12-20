@@ -9,9 +9,12 @@ export const consentCopy: Record<
     privacy: string;
     settings: string;
     label: string;
+    marketing: string;
   }
 > = {
   hy: {
+    marketing:
+      "Թույլատրել Meta Pixel-ին օգտագործել դիտումների և գնումների տվյալները գովազդի համար։",
     text: "Մենք օգտագործում ենք cookie-ներ՝ հասկանալու, թե ինչպես է օգտագործվում կայքը։",
     accept: "Ընդունել",
     decline: "Մերժել",
@@ -20,6 +23,8 @@ export const consentCopy: Record<
     label: "Cookie-ների համաձայնություն",
   },
   ru: {
+    marketing:
+      "Разрешить Meta Pixel использовать данные о просмотрах и покупках для рекламы.",
     text: "Мы используем cookie, чтобы понимать, как используется сайт.",
     accept: "Принять",
     decline: "Отклонить",
@@ -28,6 +33,8 @@ export const consentCopy: Record<
     label: "Согласие на cookie",
   },
   en: {
+    marketing:
+      "Allow Meta Pixel to use browsing and purchase activity for advertising.",
     text: "We use cookies to understand how the site is used.",
     accept: "Accept",
     decline: "Decline",
