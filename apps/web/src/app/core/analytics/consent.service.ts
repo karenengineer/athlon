@@ -37,7 +37,7 @@ export class ConsentService {
   set(choice: ConsentChoice, marketing: ConsentChoice = "denied"): void {
     this.marketing.set(marketing);
     try {
-      storage()?.setItem(MARKETING_KEY,JSON.stringify({choice:marketing}));
+      storage()?.setItem(MARKETING_KEY, JSON.stringify({ choice: marketing }));
     } catch {
       // Keep the current choice in memory.
     }

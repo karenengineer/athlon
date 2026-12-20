@@ -24,15 +24,22 @@ import { consentCopy } from "./consent-copy";
         data-testid="consent-banner"
         [attr.aria-label]="copy().label"
       >
-        <div class="choices"><p>
-          {{ copy().text }}
-          <a [routerLink]="['/', i18n.locale(), 'privacy']">{{
-            copy().privacy
-          }}</a>
-        </p>
-        @if (analytics.marketingConfigured()) {
-          <label><input type="checkbox" #marketing [checked]="consent.marketing() === 'granted'" />{{ copy().marketing }}</label>
-        }
+        <div class="choices">
+          <p>
+            {{ copy().text }}
+            <a [routerLink]="['/', i18n.locale(), 'privacy']">{{
+              copy().privacy
+            }}</a>
+          </p>
+          @if (analytics.marketingConfigured()) {
+            <label
+              ><input
+                type="checkbox"
+                #marketing
+                [checked]="consent.marketing() === 'granted'"
+              />{{ copy().marketing }}</label
+            >
+          }
         </div>
         <div class="actions">
           <button
@@ -76,8 +83,13 @@ import { consentCopy } from "./consent-copy";
       font-size: 0.9rem;
       line-height: 1.45;
     }
-    .choices {flex:1}
-    label {display:block;margin-top:8px}
+    .choices {
+      flex: 1;
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+    }
     p {
       flex: 1;
       margin: 0;
@@ -133,8 +145,10 @@ export class ConsentBanner {
   readonly consent = inject(ConsentService);
   readonly analytics = inject(AnalyticsService);
   accept(event: Event): void {
-    const checkbox = (event.currentTarget as HTMLElement).closest("section")?.querySelector<HTMLInputElement>("input");
-    this.consent.set("granted",checkbox?.checked ? "granted":"denied");
+    const checkbox = (event.currentTarget as HTMLElement)
+      .closest("section")
+      ?.querySelector<HTMLInputElement>("input");
+    this.consent.set("granted", checkbox?.checked ? "granted" : "denied");
   }
   readonly copy = computed(() => consentCopy[this.i18n.locale()]);
   readonly visible = computed(
