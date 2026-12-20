@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex" />
+  <title>ATHLON advertising measurement</title>
+  <script>
+    // This isolated document has no customer inputs, URL parameters or referrer.
+    window.addEventListener("message", function connect(event) {
+      if (
+        parent === window ||
+        event.source !== parent ||
+        event.origin !== location.origin ||
+        !event.ports[0] ||
+        !/^\d{5,20}$/.test(event.data)
+      )
+        return;
+      window.removeEventListener("message", connect);
+      const id = event.data;
+      const fbq =
+        (window.fbq =
+        window._fbq =
+          function () {
+            if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+            else if (fbq.queue.length < 100) fbq.queue.push(arguments);
+          });
+      fbq.push = fbq;
+      fbq.loaded = true;
+      fbq.version = "2.0";
+      fbq.queue = [];
+      fbq.disablePushState = true;
+      fbq("set", "autoConfig", false, id);
+      fbq("init", id);
+      event.ports[0].onmessage = ({ data }) => {
+        fbq("trackSingle", id, data.event, data.params);
+      };
+      const sdk = document.createElement("script");
+      sdk.async = true;
+      sdk.onerror = () => {
+        event.ports[0].close();
+        fbq.queue.length = 0;
+      };
+      sdk.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(sdk);
+    });
+  </script>
+</html>

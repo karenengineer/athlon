@@ -1,3 +1,4 @@
+import { MetaPixel } from "./meta-pixel";
 import { Component, PLATFORM_ID } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
@@ -91,25 +92,45 @@ describe("AnalyticsService", () => {
     };
   };
 
-  it("sends one Meta page view per navigation and stops on withdrawal", async () => {
+  it("delivers only the current view on consent, once per navigation, then stops", async () => {
     setMeta("athlon:meta-pixel", "1234567890");
-    localStorage.setItem(
-      "athlon_meta_consent_v1",
-      JSON.stringify({ choice: "granted" }),
-    );
-    const beacon = vi
-      .spyOn(HTMLImageElement.prototype, "src", "set")
+    const send = vi
+      .spyOn(MetaPixel.prototype, "send")
       .mockImplementation(() => {});
+    const stop = vi.spyOn(MetaPixel.prototype, "stop");
     try {
-      const { go, consent } = await setup({ ga: "", consent: "granted" });
-      expect(beacon).toHaveBeenCalledTimes(1);
+      const { go, consent, analytics } = await setup({ ga: "" });
+      await go("/en/product/on-whey");
+      analytics.viewItem(product());
+      expect(send).not.toHaveBeenCalled();
+      consent.set("granted", "granted");
+      TestBed.tick();
+      expect(send.mock.calls.map((c) => c[1])).toEqual([
+        "PageView",
+        "ViewContent",
+      ]);
+      analytics.viewItem(product());
+      expect(send.mock.calls.map((c) => c[1])).toEqual([
+        "PageView",
+        "ViewContent",
+      ]);
       await go("/en/catalog");
-      expect(beacon).toHaveBeenCalledTimes(2);
       consent.set("denied");
+      TestBed.tick();
+      expect(stop).toHaveBeenCalled();
       await go("/en");
-      expect(beacon).toHaveBeenCalledTimes(2);
+      expect(send).toHaveBeenCalledTimes(3);
+      consent.set("granted", "granted");
+      TestBed.tick();
+      expect(send.mock.calls.map((c) => c[1])).toEqual([
+        "PageView",
+        "ViewContent",
+        "PageView",
+        "PageView",
+      ]);
     } finally {
-      beacon.mockRestore();
+      send.mockRestore();
+      stop.mockRestore();
       document.querySelector('meta[name="athlon:meta-pixel"]')?.remove();
     }
   });
