@@ -21,6 +21,7 @@ import {
   contactChannel,
   isTrackablePath,
 } from "./analytics-privacy";
+import { pixelUrl, type PixelEvent } from "./meta-pixel";
 import { ConsentService } from "./consent.service";
 
 /** GA4 e-commerce item. Product data only: never anything about the shopper. */
@@ -112,6 +113,8 @@ export class AnalyticsService {
     ga4Id: "",
     clarityId: "",
   });
+  readonly marketingConfigured = computed(() => !!this.config().pixelId);
+  readonly marketingActive = computed(() => this.marketingConfigured() && this.consent.marketing() === "granted");
   private started = false;
   private gaLoaded = false;
   private clarityLoaded = false;
@@ -120,7 +123,7 @@ export class AnalyticsService {
 
   /** At least one tool has an ID: the consent banner is needed. */
   readonly configured = computed(
-    () => !!(this.config().ga4Id || this.config().clarityId),
+    () => !!(this.config().ga4Id || this.config().clarityId || this.marketingConfigured()),
   );
   /** Events are sent only when configured and accepted. */
   readonly active = computed(
@@ -134,6 +137,9 @@ export class AnalyticsService {
         if (active) this.enable();
         else if (this.wasActive) this.disable();
       });
+    });
+    effect(() => {
+      if (this.marketingActive() && this.router.navigated) untracked(() => this.pixel("PageView"));
     });
     inject(DestroyRef).onDestroy(() =>
       this.document.removeEventListener("click", this.onClick, true),
@@ -163,7 +169,7 @@ export class AnalyticsService {
     });
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe(() => this.pageView());
+      .subscribe(() => {this.pageView();this.pixel("PageView");});
     this.document.addEventListener("click", this.onClick, true);
   }
 
@@ -196,6 +202,7 @@ export class AnalyticsService {
 
   viewItem(product: Product): void {
     const item = toAnalyticsItem(product, 1);
+    this.pixel("ViewContent",[item]);
     this.event("view_item", {
       currency: CURRENCY,
       value: item.price ?? 0,
@@ -204,6 +211,7 @@ export class AnalyticsService {
   }
 
   addToCart(source: ItemSource | BasketLike, quantity: number): void {
+    if(quantity>0) this.pixel("AddToCart",[toAnalyticsItem(source,quantity)]);
     this.cartEvent("add_to_cart", source, quantity);
   }
 
@@ -216,6 +224,7 @@ export class AnalyticsService {
   }
 
   beginCheckout(items: readonly BasketLike[]): void {
+    this.pixel("InitiateCheckout",items.map(item=>toAnalyticsItem(item)));
     this.basketEvent("begin_checkout", items);
   }
 
@@ -252,10 +261,11 @@ export class AnalyticsService {
 
   /** Bank-verified payment only. Sent once per order, also across reloads. */
   purchase(reference: string, items: readonly BasketLike[]): void {
-    if (!this.active() || !reference) return;
+    if ((!this.active() && !this.marketingActive()) || !reference) return;
     const sent = this.readPurchases();
     if (sent.includes(reference)) return;
     const mapped = items.map((item) => toAnalyticsItem(item));
+    this.pixel("Purchase",mapped);
     this.event("purchase", {
       transaction_id: reference,
       currency: CURRENCY,
@@ -309,6 +319,16 @@ export class AnalyticsService {
       items: mapped,
       ...extra,
     });
+  }
+
+  private pixel(event: PixelEvent, items: AnalyticsItem[] = []): void {
+    const id = this.config().pixelId;
+    if (!id || !this.marketingActive() || !this.browser) return;
+    const url = pixelUrl(id,event,this.currentUrl().href,items);
+    if (!url) return;
+    const image = this.document.createElement("img");
+    image.referrerPolicy = "no-referrer";
+    image.src = url.href;
   }
 
   private event(name: string, params: Record<string, unknown>): void {

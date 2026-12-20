@@ -91,6 +91,24 @@ describe("AnalyticsService", () => {
     };
   };
 
+  it("sends one Meta page view per navigation and stops on withdrawal", async () => {
+    setMeta("athlon:meta-pixel", "1234567890");
+    localStorage.setItem("athlon_meta_consent_v1", JSON.stringify({ choice: "granted" }));
+    const beacon = vi.spyOn(HTMLImageElement.prototype, "src", "set").mockImplementation(() => {});
+    try {
+      const { go, consent } = await setup({ ga: "", consent: "granted" });
+      expect(beacon).toHaveBeenCalledTimes(1);
+      await go("/en/catalog");
+      expect(beacon).toHaveBeenCalledTimes(2);
+      consent.set("denied");
+      await go("/en");
+      expect(beacon).toHaveBeenCalledTimes(2);
+    } finally {
+      beacon.mockRestore();
+      document.querySelector('meta[name="athlon:meta-pixel"]')?.remove();
+    }
+  });
+
   beforeEach(() => {
     localStorage.clear();
     delete win.dataLayer;

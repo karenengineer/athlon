@@ -24,12 +24,16 @@ import { consentCopy } from "./consent-copy";
         data-testid="consent-banner"
         [attr.aria-label]="copy().label"
       >
-        <p>
+        <div class="choices"><p>
           {{ copy().text }}
           <a [routerLink]="['/', i18n.locale(), 'privacy']">{{
             copy().privacy
           }}</a>
         </p>
+        @if (analytics.marketingConfigured()) {
+          <label><input type="checkbox" #marketing [checked]="consent.marketing() === 'granted'" />{{ copy().marketing }}</label>
+        }
+        </div>
         <div class="actions">
           <button
             type="button"
@@ -43,7 +47,7 @@ import { consentCopy } from "./consent-copy";
             type="button"
             class="accept"
             data-testid="consent-accept"
-            (click)="consent.set('granted')"
+            (click)="accept($event)"
           >
             {{ copy().accept }}
           </button>
@@ -72,6 +76,8 @@ import { consentCopy } from "./consent-copy";
       font-size: 0.9rem;
       line-height: 1.45;
     }
+    .choices {flex:1}
+    label {display:block;margin-top:8px}
     p {
       flex: 1;
       margin: 0;
@@ -125,7 +131,11 @@ import { consentCopy } from "./consent-copy";
 export class ConsentBanner {
   readonly i18n = inject(I18nService);
   readonly consent = inject(ConsentService);
-  private readonly analytics = inject(AnalyticsService);
+  readonly analytics = inject(AnalyticsService);
+  accept(event: Event): void {
+    const checkbox = (event.currentTarget as HTMLElement).closest("section")?.querySelector<HTMLInputElement>("input");
+    this.consent.set("granted",checkbox?.checked ? "granted":"denied");
+  }
   readonly copy = computed(() => consentCopy[this.i18n.locale()]);
   readonly visible = computed(
     () =>
