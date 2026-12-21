@@ -1,5 +1,4 @@
 import type { AnalyticsItem } from "./analytics.service";
-import { analyticsUrl } from "./analytics-privacy";
 
 export type PixelEvent =
   | "PageView"
@@ -8,42 +7,49 @@ export type PixelEvent =
   | "InitiateCheckout"
   | "Purchase";
 
-// Use the image beacon so third-party scripts cannot read the unsanitized
-// checkout URL, form fields or other DOM content.
-export function pixelUrl(
-  id: string,
-  event: PixelEvent,
-  href: string,
-  items: AnalyticsItem[],
-): URL | null {
-  const safe = analyticsUrl(href);
-  if (!safe || (event !== "PageView" && !items.length)) return null;
-  const page = new URL(safe);
-  const url = new URL("https://www.facebook.com/tr/");
-  const params = url.searchParams;
-  params.set("id", id);
-  params.set("ev", event);
-  params.set("dl", page.origin + page.pathname);
-  params.set("noscript", "1");
-  if (items.length) {
-    params.set("cd[content_type]", "product");
-    params.set(
-      "cd[content_ids]",
-      JSON.stringify(items.map((item) => item.item_id)),
-    );
-    params.set(
-      "cd[contents]",
-      JSON.stringify(
-        items.map((item) => ({ id: item.item_id, quantity: item.quantity })),
-      ),
-    );
-    params.set("cd[currency]", "AMD");
-    params.set(
-      "cd[value]",
-      String(
-        items.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0),
-      ),
-    );
+export function pixelData(items: AnalyticsItem[]) {
+  if (!items.length) return {};
+  return {
+    content_type: "product",
+    content_ids: items.map((i) => i.item_id),
+    contents: items.map((i) => ({ id: i.item_id, quantity: i.quantity })),
+    currency: "AMD",
+    value: items.reduce((sum, i) => sum + (i.price ?? 0) * i.quantity, 0),
+  };
+}
+
+// Only a dedicated message port receives event data. An opaque sandbox
+// prevents vendor code from inspecting storefront URLs and payment fields.
+export class MetaPixel {
+  private frame?: HTMLIFrameElement;
+  private channel?: MessageChannel;
+  constructor(private readonly document: Document) {}
+  send(id: string, event: PixelEvent, items: AnalyticsItem[]) {
+    if (!this.channel) {
+      const frame = this.document.createElement("iframe");
+      frame.hidden = true;
+      frame.title = "Meta Pixel";
+      frame.referrerPolicy = "no-referrer";
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.src = "/meta-pixel.html";
+      const channel = new MessageChannel();
+      this.channel = channel;
+      this.frame = frame;
+      frame.onload = () => {
+        if (this.frame !== frame) return;
+        frame.onload = null;
+        // Opaque sandbox origins require '*'. Transfer only to our child.
+        frame.contentWindow?.postMessage(id, "*", [channel.port2]);
+      };
+      this.document.body.appendChild(frame);
+    }
+    this.channel.port1.postMessage({ event, params: pixelData(items) });
   }
-  return url;
+  stop() {
+    this.frame?.remove();
+    this.channel?.port1.close();
+    this.channel?.port2.close();
+    this.frame = undefined;
+    this.channel = undefined;
+  }
 }

@@ -6,6 +6,7 @@ import { basename } from "node:path";
  */
 const revalidatedFiles = new Set([
   "ngsw-worker.js",
+  "meta-pixel.html",
   "ngsw.json",
   "safety-worker.js",
   "worker-basic.min.js",

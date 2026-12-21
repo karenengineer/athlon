@@ -21,7 +21,7 @@ import {
   contactChannel,
   isTrackablePath,
 } from "./analytics-privacy";
-import { pixelUrl, type PixelEvent } from "./meta-pixel";
+import { MetaPixel, type PixelEvent } from "./meta-pixel";
 import { ConsentService } from "./consent.service";
 
 /** GA4 e-commerce item. Product data only: never anything about the shopper. */
@@ -117,6 +117,10 @@ export class AnalyticsService {
   readonly marketingActive = computed(
     () => this.marketingConfigured() && this.consent.marketing() === "granted",
   );
+  private readonly meta = new MetaPixel(this.document);
+  private lastMetaPage = -1;
+  private lastMetaView = -1;
+  private currentProduct?: { slug: string; item: AnalyticsItem };
   private started = false;
   private gaLoaded = false;
   private clarityLoaded = false;
@@ -146,9 +150,10 @@ export class AnalyticsService {
       });
     });
     effect(() => {
-      if (this.marketingActive() && this.router.navigated)
-        untracked(() => this.pixel("PageView"));
+      if (this.marketingActive()) untracked(() => this.metaPage());
+      else this.meta.stop();
     });
+    inject(DestroyRef).onDestroy(() => this.meta.stop());
     inject(DestroyRef).onDestroy(() =>
       this.document.removeEventListener("click", this.onClick, true),
     );
@@ -179,7 +184,7 @@ export class AnalyticsService {
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
         this.pageView();
-        this.pixel("PageView");
+        this.metaPage();
       });
     this.document.addEventListener("click", this.onClick, true);
   }
@@ -213,7 +218,8 @@ export class AnalyticsService {
 
   viewItem(product: Product): void {
     const item = toAnalyticsItem(product, 1);
-    this.pixel("ViewContent", [item]);
+    this.currentProduct = { slug: product.slug, item };
+    this.metaPage();
     this.event("view_item", {
       currency: CURRENCY,
       value: item.price ?? 0,
@@ -336,14 +342,35 @@ export class AnalyticsService {
     });
   }
 
+  private metaPage(): void {
+    if (!this.browser || !this.router.navigated) return;
+    const nav = this.router.lastSuccessfulNavigation()?.id;
+    if (nav === undefined) return;
+    const current = this.currentProduct;
+    if (
+      current &&
+      !this.currentUrl().pathname.endsWith(
+        "/product/" + encodeURIComponent(current.slug),
+      )
+    )
+      this.currentProduct = undefined;
+    if (!this.marketingActive() || !this.trackableNow()) return;
+    if (nav !== this.lastMetaPage) {
+      this.lastMetaPage = nav;
+      this.pixel("PageView");
+    }
+    if (this.currentProduct && nav !== this.lastMetaView) {
+      this.lastMetaView = nav;
+      this.pixel("ViewContent", [this.currentProduct.item]);
+    }
+  }
+
   private pixel(event: PixelEvent, items: AnalyticsItem[] = []): void {
     const id = this.config().pixelId;
-    if (!id || !this.marketingActive() || !this.browser) return;
-    const url = pixelUrl(id, event, this.currentUrl().href, items);
-    if (!url) return;
-    const image = this.document.createElement("img");
-    image.referrerPolicy = "no-referrer";
-    image.src = url.href;
+    if (!id || !this.marketingActive() || !this.browser || !this.trackableNow())
+      return;
+    if (event !== "PageView" && !items.length) return;
+    this.meta.send(id, event, items);
   }
 
   private event(name: string, params: Record<string, unknown>): void {
